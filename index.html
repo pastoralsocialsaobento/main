@@ -41,6 +41,44 @@ h2{font-size:16px;margin:0 0 10px}
 #msg{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#1c2430;color:#fff;padding:10px 16px;border-radius:8px;max-width:90vw;z-index:9}
 #msg.e{background:#a32121}
 [hidden]{display:none!important}
+/* celular */
+@media (max-width:700px){
+header{padding:8px 10px;gap:6px}
+header h1{flex:1 0 100%;font-size:15px}
+header button{flex:1 1 auto;padding:6px 4px;font-size:13px}
+main{padding:10px}
+input,select,textarea,button,label input,label select,label textarea{font-size:16px;min-height:44px}
+header button{min-height:40px}
+input[type=checkbox]{width:24px;height:24px;min-height:0}
+label.c{min-height:44px}
+.box{padding:12px}
+.grid{grid-template-columns:1fr}
+.bar>input[type=search]{flex:1 0 100%}
+.bar>select{flex:1 1 45%;min-width:0}
+.bar>button.p{flex:1 1 100%}
+.scroll.box{padding:0;border:0;background:none;overflow:visible}
+table.cartoes,.cartoes tbody{display:block;background:none}
+.cartoes thead{display:none}
+.cartoes tr{display:grid;gap:4px 10px;background:#fff;border:1px solid #dde1e8;border-radius:10px;padding:12px;margin-bottom:10px}
+table.cartoes td{display:block;border:0;padding:0;width:auto;min-width:0;max-width:none;overflow-wrap:anywhere}
+table.cartoes td:empty{display:none}
+.lista-c tr{grid-template-columns:auto 1fr}
+.lista-c td:nth-child(1){grid-area:2/1}
+.lista-c td:nth-child(1)::before{content:"Nº "}
+.lista-c td:nth-child(2){grid-area:1/1/2/3;font-weight:600;font-size:16px}
+.lista-c td:nth-child(3){grid-area:2/2}
+.lista-c td:nth-child(4){grid-area:3/1/4/3}
+.lista-c td:nth-child(5){grid-area:4/1}
+.lista-c td:nth-child(6){grid-area:4/2;justify-self:end}
+.lista-c td:nth-child(7){grid-area:5/1/6/3}
+.entregas-c tr{grid-template-columns:32px auto 1fr;align-items:center}
+.entregas-c td:nth-child(1){grid-area:1/1/4/2}
+.entregas-c td:nth-child(2){grid-area:2/2}
+.entregas-c td:nth-child(2)::before{content:"Nº "}
+.entregas-c td:nth-child(3){grid-area:1/2/2/4;font-weight:600;font-size:16px}
+.entregas-c td:nth-child(4){grid-area:2/3}
+.entregas-c td:nth-child(5){grid-area:3/2/4/4}
+}
 </style>
 </head>
 <body>
@@ -224,7 +262,7 @@ async function telaLista() {
       total, el('button', { className: 'p', onclick: () => ir('ficha', null) }, 'Novo cadastro'),
       el('button', { onclick: ev => testarConexao(ev.target) }, 'Testar conexão'),
       eu.papel === 'admin' ? el('button', { className: 'x', onclick: ev => restaurarBackup(ev.target) }, 'Restaurar backup') : ''),
-    el('div', { className: 'scroll box' }, el('table', {},
+    el('div', { className: 'scroll box' }, el('table', { className: 'cartoes lista-c' },
       el('thead', {}, el('tr', {}, ['Nº', 'Nome', 'CPF', 'Telefone', 'Região', 'Tipo', 'Alerta de mesa'].map(t => el('th', {}, t)))), corpo)));
   desenhar();
 }
@@ -362,7 +400,7 @@ async function telaEntregas() {
     el('div', { className: 'bar' },
       el('input', { type: 'month', value: mesEscolhido.slice(0, 7), onchange: e => { if (e.target.value) { mesEscolhido = e.target.value + '-01'; ir('entregas'); } } }),
       el('input', { type: 'search', placeholder: 'Nome, CPF, número ou telefone', size: 32, oninput: e => { q = e.target.value; desenhar(); } }), total),
-    el('div', { className: 'scroll box' }, el('table', {},
+    el('div', { className: 'scroll box' }, el('table', { className: 'cartoes entregas-c' },
       el('thead', {}, el('tr', {}, ['Entregue', 'Nº', 'Nome', 'CPF', 'Alerta de mesa'].map(t => el('th', {}, t)))), corpo)));
   contar(); desenhar();
 }
