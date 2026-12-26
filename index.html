@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://cdn.jsdelivr.net 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://azwmvhvrecevndtyoolv.supabase.co; base-uri 'none'; form-action 'none'">
+<title>Cadastro da Pastoral Social - Paróquia São Bento do Morumbi [em desenvolvimento]</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.4 system-ui,sans-serif;background:#f4f5f7;color:#1c2430}
+header{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#1f3a5f;color:#fff;padding:10px 16px}
+header h1{font-size:17px;margin:0 auto 0 0}
+main{max-width:1100px;margin:0 auto;padding:16px}
+input,select,textarea,button{font:inherit;padding:7px 9px;border:1px solid #bbc3cf;border-radius:6px;background:#fff;color:inherit;max-width:100%}
+button{cursor:pointer}
+button.p{background:#1f3a5f;border-color:#1f3a5f;color:#fff}
+button.x{color:#a32121}
+header button{color:#1c2430}
+header button.on{background:#ffd36b;border-color:#ffd36b}
+.box{background:#fff;border:1px solid #dde1e8;border-radius:10px;padding:16px;margin-bottom:14px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:#fff}
+th,td{text-align:left;padding:8px;border-bottom:1px solid #e5e8ee;vertical-align:top}
+.cpf{white-space:nowrap;min-width:150px}
+.tel{min-width:165px;max-width:200px;overflow-wrap:anywhere}
+.alerta{width:150px;max-width:170px}
+.cor{display:inline-block;white-space:nowrap;border:1px solid #0003;border-radius:5px;padding:1px 8px;font-size:13px}
+tbody tr.click{cursor:pointer}
+tbody tr.click:hover{background:#eef3fb}
+.tag{display:inline-block;background:#fff0c2;border-radius:5px;padding:1px 6px;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:#4a5568}
+label input,label select,label textarea{font-size:15px;color:#1c2430}
+label.w{grid-column:1/-1}
+label.c{flex-direction:row;align-items:center;gap:6px}
+h2{font-size:16px;margin:0 0 10px}
+#login{max-width:340px;margin:10vh auto}
+#login label{margin-bottom:10px}
+#msg{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#1c2430;color:#fff;padding:10px 16px;border-radius:8px;max-width:90vw;z-index:9}
+#msg.e{background:#a32121}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header hidden id="top"><h1>Cadastro da Pastoral Social - Paróquia São Bento do Morumbi [em desenvolvimento]</h1></header>
+<main id="app"></main>
+<div id="msg" hidden role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
+<script>
+'use strict';
+// A chave publicável pode ficar no HTML: quem protege os dados são o login e as regras (RLS) do banco.
+const TITULO = 'Cadastro da Pastoral Social - Paróquia São Bento do Morumbi [em desenvolvimento]';
+const URL_BANCO = 'https://azwmvhvrecevndtyoolv.supabase.co';
+const CHAVE = 'sb_publishable_sz9al2d4FiH0eV_a5hw7DA_AQhHt-29';
+const app = document.getElementById('app'), top_ = document.getElementById('top'), msg = document.getElementById('msg');
+if (!window.supabase) { app.textContent = 'Não foi possível carregar a página. Verifique a internet e recarregue.'; throw new Error('sem biblioteca'); }
+const sb = supabase.createClient(URL_BANCO, CHAVE, { auth: { storage: sessionStorage } });
+let eu = null, lista = [], tela = 'lista', sujo = false;
+const filtro = { q: '', status: 'Ativo', regiao: '', tipo: '', alerta: false };
+
+// ---------- utilidades (os dados entram sempre como texto, nunca como HTML) ----------
+function el(tag, props = {}, ...filhos) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+    else if (k in n) n[k] = v; else n.setAttribute(k, v);
+  }
+  n.append(...filhos.flat(2).filter(f => f !== null && f !== undefined && f !== false));
+  return n;
+}
+let timer;
+function aviso(texto, erro) {
+  msg.textContent = texto; msg.className = erro ? 'e' : ''; msg.hidden = false;
+  clearTimeout(timer); timer = setTimeout(() => msg.hidden = true, erro ? 7000 : 2500);
+}
+function falha(e) {
+  console.error(e);
+  const m = e.code === '23505' ? 'Já existe um cadastro com esse CPF ou número.'
+    : e.code === '42501' ? 'Seu usuário não tem permissão para essa ação.'
+    : e.message || String(e);
+  aviso(m, true);
+}
+async function ok(consulta) { const { data, error } = await consulta; if (error) throw error; return data; }
+async function tudo(montar) { // a API devolve no máximo 1000 linhas por vez
+  let r = [];
+  for (let i = 0; ; i += 1000) {
+    const parte = await ok(montar().range(i, i + 999));
+    r = r.concat(parte); if (parte.length < 1000) return r;
+  }
+}
+const norm = s => String(s ?? '').normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+const pendente = c => !c || c.startsWith('PENDENTE-');
+const fmtCpf = c => pendente(c) ? '—' : c.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
+function cpfValido(d) {
+  if (!/^\d{11}$/.test(d) || /^(\d)\1+$/.test(d)) return false;
+  return [9, 10].every(n => +d[n] === [...d.slice(0, n)].reduce((s, x, i) => s + x * (n + 1 - i), 0) * 10 % 11 % 10);
+}
+const unicos = campo => [...new Set(lista.map(b => b[campo]).filter(Boolean))].sort();
+const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const nomeMes = m => MESES[+m.slice(5, 7) - 1] + '/' + m.slice(0, 4);
+const mesAtual = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`; };
+
+// Alguns visualizadores bloqueiam o envio de formulários; por isso o clique (e o Enter) é tratado aqui.
+document.addEventListener('click', e => {
+  const botao = e.target.closest('button[type=submit]');
+  if (!botao || !botao.form) return;
+  e.preventDefault();
+  if (botao.form.reportValidity()) botao.form.dispatchEvent(new Event('submit', { cancelable: true }));
+});
+
+// ---------- login ----------
+function telaLogin() {
+  eu = null; lista = []; sujo = false; top_.hidden = true;
+  const email = el('input', { type: 'email', required: true, autocomplete: 'username' });
+  const senha = el('input', { type: 'password', required: true, autocomplete: 'current-password' });
+  const botao = el('button', { className: 'p', type: 'submit' }, 'Entrar');
+  app.replaceChildren(el('form', { id: 'login', className: 'box', onsubmit: async ev => {
+    ev.preventDefault(); botao.disabled = true; botao.textContent = 'Entrando…';
+    try {
+      const { error } = await sb.auth.signInWithPassword({ email: email.value.trim(), password: senha.value });
+      if (error) throw error;
+      await entrar();
+    } catch (e) {
+      aviso(e.message === 'Invalid login credentials' ? 'E-mail ou senha incorretos.'
+        : 'Não foi possível entrar: ' + e.message, true);
+    } finally { botao.disabled = false; botao.textContent = 'Entrar'; }
+  } }, el('label', {}, 'E-mail', email), el('label', {}, 'Senha', senha), botao));
+}
+async function entrar() {
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) return telaLogin();
+    eu = await ok(sb.from('perfis').select('*').eq('id', session.user.id).maybeSingle());
+    if (!eu || !eu.ativo) { await sb.auth.signOut(); telaLogin(); return aviso('Usuário ainda não liberado. Peça a um administrador.', true); }
+    ir('lista');
+  } catch (e) { falha(e); telaLogin(); }
+}
+function menu() {
+  const b = (id, t) => el('button', { className: tela === id ? 'on' : '', onclick: () => ir(id) }, t);
+  top_.replaceChildren(el('h1', {}, TITULO), b('lista', 'Cadastros'), b('entregas', 'Entregas do mês'),
+    b('senha', 'Meu Acesso'),
+    el('button', { onclick: async () => { if (!podeSair()) return; await sb.auth.signOut(); telaLogin(); } }, 'Sair'));
+  top_.hidden = false;
+}
+const podeSair = () => !sujo || confirm('Há alterações não salvas. Deseja descartá-las?');
+window.addEventListener('beforeunload', e => { if (sujo) e.preventDefault(); });
+async function ir(destino, arg) {
+  if (!podeSair()) return;
+  sujo = false; tela = destino; menu(); app.replaceChildren(el('p', {}, 'Carregando…'));
+  try {
+    await ({ lista: telaLista, ficha: telaFicha, entregas: telaEntregas, senha: telaSenha })[destino](arg);
+  } catch (e) { app.replaceChildren(el('p', {}, 'Não foi possível carregar.')); falha(e); }
+}
+const carregarLista = async () => lista = await tudo(() => sb.from('beneficiarios').select('*').order('numero'));
+const casa = (b, q) => !q || norm([b.numero, b.nome, b.cpf, b.cpf_original, b.telefone].join(' ')).includes(norm(q));
+
+// ---------- teste de conexão ----------
+async function testarConexao(botao) {
+  botao.disabled = true; botao.textContent = 'Testando…';
+  const inicio = performance.now();
+  try {
+    // consulta que só conta os registros, sem baixar dados
+    const { count, error, status } = await sb.from('beneficiarios').select('*', { count: 'exact', head: true }).abortSignal(AbortSignal.timeout(10000));
+    if (error) throw new Error(error.message || 'resposta ' + status);
+    aviso(`Conexão OK: ${count} cadastro(s) no banco, resposta em ${Math.round(performance.now() - inicio)} ms.`);
+  } catch (e) { aviso('Falha na conexão: ' + e.message, true); }
+  finally { botao.disabled = false; botao.textContent = 'Testar conexão'; }
+}
+
+// ---------- restaurar backup (somente admin; o banco confere a permissão) ----------
+async function restaurarBackup(botao) {
+  botao.disabled = true;
+  try {
+    const i = await ok(sb.rpc('info_backup'));
+    const resposta = prompt(`ATENÇÃO: o banco principal será sobrescrito pelo backup de ${new Date(i.criado_em).toLocaleString('pt-BR')}.\n`
+      + `Cadastros no backup: ${i.no_backup}. No banco atual: ${i.atual}.\n`
+      + 'Tudo o que foi incluído ou alterado depois do backup deixará de aparecer.\n\nPara confirmar, digite RESTAURAR');
+    if (resposta !== 'RESTAURAR') return aviso('Restauração cancelada.');
+    botao.textContent = 'Restaurando…';
+    const total = await ok(sb.rpc('restaurar_backup'));
+    await ir('lista'); aviso(`Backup restaurado: ${total} cadastro(s).`);
+  } catch (e) { falha(e); }
+  finally { botao.disabled = false; botao.textContent = 'Restaurar backup'; }
+}
+
+// cor de fundo e do texto conforme a cor escrita na região; sem cor no nome, fica sem destaque
+const CORES = { LARANJA: ['#ffe0c2', '#7a3e00'], AZUL: ['#d6e6fb', '#123f73'], AMARELO: ['#fff5c2', '#665200'], VERDE: ['#d9efd9', '#1e5523'],
+  ROSA: ['#fbdfea', '#80284f'], CINZA: ['#e6e8eb', '#3d444d'], MARROM: ['#ecdfd6', '#5a3b2c'], VERMELHO: ['#f9d9d7', '#8c2420'], BRANCO: ['#fff', '#333'] };
+function seloRegiao(regiao) {
+  const cor = Object.keys(CORES).find(c => (regiao || '').toUpperCase().includes(c));
+  if (!cor) return regiao || '';
+  return el('span', { className: 'cor', style: `background:${CORES[cor][0]};color:${CORES[cor][1]}` }, regiao);
+}
+
+// cor da letra conforme o tipo (sem moldura)
+const CORES_TIPO = { BENEFICIARIO: '#000', ENFERMO: '#8b0000', VULNERAVEL: '#8a6500', VOLUNTARIO: '#0b2e73' };
+function textoTipo(tipo) {
+  const chave = (tipo || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toUpperCase();
+  return el('span', { style: `color:${CORES_TIPO[chave] || 'inherit'}` }, tipo || '');
+}
+
+// ---------- lista de cadastros ----------
+async function telaLista() {
+  await carregarLista();
+  const corpo = el('tbody'), total = el('span');
+  const desenhar = () => {
+    const r = lista.filter(b => casa(b, filtro.q) && (!filtro.status || b.status === filtro.status)
+      && (!filtro.regiao || b.regiao === filtro.regiao) && (!filtro.tipo || b.tipo === filtro.tipo) && (!filtro.alerta || b.alerta_mesa));
+    total.textContent = r.length + ' cadastro(s)';
+    corpo.replaceChildren(...r.map(b => el('tr', { className: 'click', tabIndex: 0, onclick: () => ir('ficha', b.numero),
+      onkeydown: e => e.key === 'Enter' && ir('ficha', b.numero) },
+      el('td', {}, String(b.numero)), el('td', {}, b.nome || ''), el('td', { className: 'cpf' }, fmtCpf(b.cpf)), el('td', { className: 'tel' }, b.telefone || ''),
+      el('td', {}, seloRegiao(b.regiao)), el('td', {}, textoTipo(b.tipo)), el('td', { className: 'alerta' }, b.alerta_mesa ? el('span', { className: 'tag' }, b.alerta_mesa) : ''))));
+  };
+  const sel = (campo, rotulo) => el('select', { onchange: e => { filtro[campo] = e.target.value; desenhar(); } },
+    el('option', { value: '' }, rotulo), unicos(campo).map(v => el('option', { value: v, selected: filtro[campo] === v }, v)));
+  app.replaceChildren(
+    el('div', { className: 'bar' },
+      el('input', { type: 'search', placeholder: 'Nome, CPF, número ou telefone', value: filtro.q, size: 32, oninput: e => { filtro.q = e.target.value; desenhar(); } }),
+      sel('status', 'Todos os status'), sel('regiao', 'Todas as regiões'), sel('tipo', 'Todos os tipos'),
+      el('label', { className: 'c' }, el('input', { type: 'checkbox', checked: filtro.alerta, onchange: e => { filtro.alerta = e.target.checked; desenhar(); } }), 'Com alerta'),
+      total, el('button', { className: 'p', onclick: () => ir('ficha', null) }, 'Novo cadastro'),
+      el('button', { onclick: ev => testarConexao(ev.target) }, 'Testar conexão'),
+      eu.papel === 'admin' ? el('button', { className: 'x', onclick: ev => restaurarBackup(ev.target) }, 'Restaurar backup') : ''),
+    el('div', { className: 'scroll box' }, el('table', {},
+      el('thead', {}, el('tr', {}, ['Nº', 'Nome', 'CPF', 'Telefone', 'Região', 'Tipo', 'Alerta de mesa'].map(t => el('th', {}, t)))), corpo)));
+  desenhar();
+}
+
+// ---------- ficha ----------
+// [coluna, rótulo, tipo]  tipo: texto (padrão), data, longo, lista
+const DADOS = [['nome', 'Nome'], ['tipo', 'Tipo', 'lista'], ['status', 'Status', 'lista'], ['classificacao', 'Classificação', 'lista'],
+  ['regiao', 'Região', 'lista'], ['telefone', 'Telefone'], ['cid_2026', 'CID 2026'], ['data_visita', 'Data da visitação', 'data'],
+  ['responsavel_visita', 'Responsável pela visita'], ['rua_principal', 'Rua principal'], ['numero_referencia', 'Número de referência'],
+  ['viela', 'Viela'], ['numero_casa', 'Nº da casa'], ['referencia', 'Referência', 'longo'], ['inicio', 'Início', 'data'], ['termino', 'Término', 'data'],
+  ['alerta_mesa', 'Alerta para a mesa', 'longo'], ['observacoes_internas', 'Observações internas', 'longo'], ['nota_planilha', 'Nota trazida da planilha']];
+const ENTREVISTA = [['apelido', 'Apelido'], ['nome_mae', 'Nome da mãe'], ['data_nascimento', 'Data de nascimento', 'data'], ['estado_civil', 'Estado civil'],
+  ['esta_trabalhando', 'Está trabalhando?'], ['doenca_impede_trabalho', 'Doença ou motivo que impeça de trabalhar', 'longo'], ['ja_recebeu_cesta', 'Já recebeu cestas?'],
+  ['adultos_moram', 'Adultos na casa'], ['adultos_trabalham', 'Adultos que trabalham'], ['criancas_moram', 'Crianças na casa'], ['criancas_estudam', 'Crianças que estudam'],
+  ['tem_banheiro', 'Possui banheiro?'], ['chove_dentro', 'Chove dentro?'], ['cama_para_todos', 'Cama para todos?'], ['tem_luz', 'Luz elétrica?'], ['tem_agua_encanada', 'Água encanada?'],
+  ['doenca_grave_na_casa', 'Doença física ou mental grave na casa?', 'longo'], ['info_estrutura_saude', 'Estrutura da casa e saúde dos moradores', 'longo'],
+  ['eletrodomesticos', 'Eletrodomésticos e facilidades', 'longo'], ['casa_propria', 'Casa própria?'], ['paga_aluguel', 'Paga aluguel?'], ['paga_agua', 'Paga água?'], ['paga_luz', 'Paga luz?'],
+  ['recebe_auxilio', 'Recebe auxílio do governo?'], ['alto_gasto_medicamentos', 'Alto gasto com remédios?'], ['paga_celular', 'Paga celular?'], ['paga_internet_ou_tv', 'Paga internet ou TV?'],
+  ['paga_gas', 'Paga gás?'], ['paga_internet', 'Paga internet?'], ['tres_refeicoes', 'Todos fazem 3 refeições?'], ['precisa_cesta', 'Precisa receber cestas? (avaliação)'],
+  ['tipo_beneficiario', 'Tipo de beneficiário'], ['avaliacao_entrevistador', 'Avaliação do entrevistador', 'longo'], ['complemento_laudos_cid', 'Complemento: laudos e CID', 'longo']];
+const FIXAS = { tipo: ['Beneficiário', 'Enfermo', 'Vulnerável', 'Voluntário'], status: ['Ativo', 'Inativo'], classificacao: ['Necessário Visitação', 'Visitado'] };
+
+function campo([col, rotulo, tipo], valor, entradas) {
+  valor = valor ?? '';
+  let c;
+  if (tipo === 'lista') {
+    const op = [...new Set(['', ...(FIXAS[col] || unicos(col)), valor])];
+    c = el('select', {}, op.map(v => el('option', { value: v }, v))); c.value = valor;
+  } else if (tipo === 'longo') c = el('textarea', { rows: 2, value: valor });
+  else c = el('input', { type: tipo === 'data' ? 'date' : 'text', value: valor });
+  entradas[col] = { c, antes: c.value };
+  return el('label', { className: tipo === 'longo' ? 'w' : '' }, rotulo, c);
+}
+// só o que mudou é gravado, para não sobrescrever o que outra pessoa editou em outros campos
+const mudancas = entradas => Object.fromEntries(Object.entries(entradas).filter(([, x]) => x.c.value !== x.antes).map(([k, x]) => [k, x.c.value.trim() || null]));
+
+async function telaFicha(numero) {
+  if (!lista.length) await carregarLista();
+  let b = {}, reservas = [], entrevista = {}, entregas = [];
+  if (numero) {
+    b = await ok(sb.from('beneficiarios').select('*').eq('numero', numero).single());
+    const de = t => sb.from(t).select('*').eq('beneficiario_cpf', b.cpf);
+    [reservas, entrevista, entregas] = await Promise.all([ok(de('reservas')), ok(de('entrevistas').maybeSingle()), ok(de('entregas'))]);
+    entrevista = entrevista || {};
+  }
+  const eD = {}, eE = {};
+  const cpf = el('input', { inputMode: 'numeric', value: pendente(b.cpf) ? '' : b.cpf });
+  const cpfAntes = cpf.value;
+  const res = [1, 2].map(ordem => {
+    const r = reservas.find(x => x.ordem === ordem) || {};
+    return { ordem, nome: el('input', { value: r.nome || '' }), cpf: el('input', { value: r.cpf || '' }), antes: [r.nome || '', r.cpf || ''] };
+  });
+  const salvar = el('button', { className: 'p', type: 'submit' }, 'Salvar');
+
+  async function gravar(ev) {
+    ev.preventDefault();
+    const dados = mudancas(eD), ent = mudancas(eE);
+    if (cpf.value !== cpfAntes) {
+      const d = cpf.value.replace(/\D/g, '');
+      if (cpf.value.trim() && !cpfValido(d)) return aviso('CPF inválido. Confira os números.', true);
+      dados.cpf = d || null;
+    }
+    if (!numero && !eD.nome.c.value.trim()) return aviso('Preencha o nome.', true);
+    salvar.disabled = true;
+    try {
+      let atual = b;
+      if (!numero) atual = await ok(sb.from('beneficiarios').insert(dados).select().single());
+      else if (Object.keys(dados).length) atual = await ok(sb.from('beneficiarios').update(dados).eq('numero', numero).select().single());
+      numero = atual.numero; b = atual;
+      for (const r of res) {
+        const v = [r.nome.value.trim(), r.cpf.value.trim()];
+        if (v[0] === r.antes[0] && v[1] === r.antes[1]) continue;
+        if (!v[0] && !v[1]) await ok(sb.from('reservas').delete().eq('beneficiario_cpf', b.cpf).eq('ordem', r.ordem));
+        else await ok(sb.from('reservas').upsert({ beneficiario_cpf: b.cpf, ordem: r.ordem, nome: v[0] || null, cpf: v[1] || null }));
+      }
+      if (Object.keys(ent).length) await ok(sb.from('entrevistas').upsert({ beneficiario_cpf: b.cpf, ...ent }));
+      sujo = false; await carregarLista(); await ir('ficha', numero); aviso('Salvo.');
+    } catch (e) { salvar.disabled = false; falha(e); }
+  }
+
+  const meses = new Set(entregas.map(e => e.mes));
+  const hoje = new Date();
+  for (let d = new Date(2026, 2, 1); d <= new Date(hoje.getFullYear(), hoje.getMonth() + 2, 1); d.setMonth(d.getMonth() + 1))
+    meses.add(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`);
+  const blocoEntregas = [...meses].sort().map(m => el('label', { className: 'c' },
+    el('input', { type: 'checkbox', checked: entregas.some(e => e.mes === m), onchange: ev => marcar(b.cpf, m, ev.target) }), nomeMes(m)));
+
+  app.replaceChildren(el('form', { onsubmit: gravar, oninput: e => { if (!e.target.dataset.direto) sujo = true; } },
+    el('div', { className: 'bar' }, el('button', { type: 'button', onclick: () => ir('lista') }, '← Voltar'),
+      el('h2', {}, numero ? `Cadastro ${b.numero} — ${b.nome || ''}` : 'Novo cadastro')),
+    el('div', { className: 'box' }, el('h2', {}, 'Dados'), el('div', { className: 'grid' },
+      el('label', {}, 'CPF', cpf, pendente(b.cpf) && b.cpf_original ? 'Digitado na planilha: ' + b.cpf_original : ''),
+      DADOS.map(d => campo(d, numero ? b[d[0]] : (d[0] === 'status' ? 'Ativo' : ''), eD)))),
+    el('div', { className: 'box' }, el('h2', {}, 'Reservas'), el('div', { className: 'grid' },
+      res.map(r => [el('label', {}, `Reserva ${r.ordem}`, r.nome), el('label', {}, `CPF da reserva ${r.ordem}`, r.cpf)]))),
+    numero ? el('div', { className: 'box' }, el('h2', {}, 'Entregas (gravadas ao marcar)'), el('div', { className: 'bar' }, blocoEntregas)) : '',
+    el('details', { className: 'box' }, el('summary', {}, 'Entrevista social'), el('div', { className: 'grid' }, ENTREVISTA.map(d => campo(d, entrevista[d[0]], eE)))),
+    el('div', { className: 'bar' }, salvar,
+      numero && eu.papel === 'admin' ? el('button', { type: 'button', className: 'x', onclick: async () => {
+        if (!confirm(`Excluir definitivamente o cadastro ${b.numero} (${b.nome}), com reservas, entrevista e entregas?`)) return;
+        try { await ok(sb.from('beneficiarios').delete().eq('numero', b.numero)); sujo = false; ir('lista'); aviso('Cadastro excluído.'); } catch (e) { falha(e); }
+      } }, 'Excluir cadastro') : '')));
+  app.querySelectorAll('input[type=checkbox]').forEach(c => c.dataset.direto = '1');
+}
+
+async function marcar(cpf, mes, caixa) {
+  caixa.disabled = true;
+  try {
+    if (caixa.checked) await ok(sb.from('entregas').upsert({ beneficiario_cpf: cpf, mes, situacao: 'OK' }));
+    else await ok(sb.from('entregas').delete().eq('beneficiario_cpf', cpf).eq('mes', mes));
+    aviso(`${nomeMes(mes)}: ${caixa.checked ? 'entrega marcada' : 'entrega desmarcada'}.`);
+    return true;
+  } catch (e) { caixa.checked = !caixa.checked; falha(e); return false; }
+  finally { caixa.disabled = false; }
+}
+
+// ---------- entregas do mês ----------
+let mesEscolhido = mesAtual();
+async function telaEntregas() {
+  const [, feitas] = await Promise.all([carregarLista(),
+    tudo(() => sb.from('entregas').select('beneficiario_cpf').eq('mes', mesEscolhido).order('beneficiario_cpf'))]);
+  const marcados = new Set(feitas.map(x => x.beneficiario_cpf));
+  const corpo = el('tbody'), total = el('strong');
+  const contar = () => total.textContent = marcados.size + ' entrega(s)';
+  let q = '';
+  const desenhar = () => corpo.replaceChildren(...lista
+    .filter(b => (b.status === 'Ativo' || marcados.has(b.cpf)) && casa(b, q))
+    .map(b => el('tr', {},
+      el('td', {}, el('input', { type: 'checkbox', checked: marcados.has(b.cpf), 'aria-label': 'Entregue para ' + b.nome, onchange: async ev => {
+        if (await marcar(b.cpf, mesEscolhido, ev.target)) { ev.target.checked ? marcados.add(b.cpf) : marcados.delete(b.cpf); contar(); }
+      } })),
+      el('td', {}, String(b.numero)), el('td', {}, b.nome || ''), el('td', { className: 'cpf' }, fmtCpf(b.cpf)),
+      el('td', {}, b.alerta_mesa ? el('span', { className: 'tag' }, b.alerta_mesa) : ''))));
+  app.replaceChildren(
+    el('div', { className: 'bar' },
+      el('input', { type: 'month', value: mesEscolhido.slice(0, 7), onchange: e => { if (e.target.value) { mesEscolhido = e.target.value + '-01'; ir('entregas'); } } }),
+      el('input', { type: 'search', placeholder: 'Nome, CPF, número ou telefone', size: 32, oninput: e => { q = e.target.value; desenhar(); } }), total),
+    el('div', { className: 'scroll box' }, el('table', {},
+      el('thead', {}, el('tr', {}, ['Entregue', 'Nº', 'Nome', 'CPF', 'Alerta de mesa'].map(t => el('th', {}, t)))), corpo)));
+  contar(); desenhar();
+}
+
+// ---------- meu acesso ----------
+function telaSenha() {
+  const s1 = el('input', { type: 'password', required: true, minLength: 8, autocomplete: 'new-password' });
+  const s2 = el('input', { type: 'password', required: true, minLength: 8, autocomplete: 'new-password' });
+  app.replaceChildren(el('form', { className: 'box', onsubmit: async ev => {
+    ev.preventDefault();
+    if (s1.value !== s2.value) return aviso('As senhas não conferem.', true);
+    const { error } = await sb.auth.updateUser({ password: s1.value });
+    if (error) return falha(error);
+    ev.target.reset(); aviso('Senha alterada.');
+  } }, el('h2', {}, 'Meu Acesso'), el('p', {}, 'E-mail: ', el('strong', {}, eu.email || '')), el('div', { className: 'grid' },
+    el('label', {}, 'Nova senha (mínimo 8 caracteres)', s1), el('label', {}, 'Repita a nova senha', s2)),
+    el('p', {}, el('button', { className: 'p', type: 'submit' }, 'Alterar'))));
+}
+entrar();
+</script>
+</body>
+</html>
