@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://cdn.jsdelivr.net 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://azwmvhvrecevndtyoolv.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://cdn.jsdelivr.net 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://azwmvhvrecevndtyoolv.supabase.co; base-uri 'none'; form-action 'none'">
 <title>Cadastro da Pastoral Social - Paróquia São Bento do Morumbi [em desenvolvimento]</title>
 <style>
 *{box-sizing:border-box}
@@ -166,12 +166,45 @@ function telaLogin() {
     } finally { botao.disabled = false; botao.textContent = 'Entrar'; }
   } }, el('label', {}, 'E-mail', email), el('label', {}, 'Senha', senha), botao));
 }
+// ---------- verificação em duas etapas (admins) ----------
+async function tela2fa() {
+  top_.hidden = true;
+  const { data: fatores, error } = await sb.auth.mfa.listFactors();
+  if (error) throw error;
+  let id = fatores.totp[0]?.id;
+  const passos = [];
+  if (!id) {
+    // descarta cadastros começados e não concluídos
+    for (const f of fatores.all.filter(f => f.status !== 'verified')) await sb.auth.mfa.unenroll({ factorId: f.id });
+    const { data, error: erro } = await sb.auth.mfa.enroll({ factorType: 'totp', issuer: 'Pastoral Social', friendlyName: 'Authenticator' });
+    if (erro) throw erro;
+    id = data.id;
+    passos.push(el('p', {}, 'No Google Authenticator, toque em + e leia o código QR:'),
+      el('img', { src: data.totp.qr_code, alt: 'Código QR', width: 200, height: 200 }),
+      el('p', { style: 'overflow-wrap:anywhere' }, 'No próprio celular? Digite esta chave no aplicativo: ' + data.totp.secret));
+  }
+  const codigo = el('input', { required: true, inputMode: 'numeric', autocomplete: 'one-time-code', pattern: '[0-9]{6}', maxLength: 6 });
+  const botao = el('button', { className: 'p', type: 'submit' }, 'Confirmar');
+  app.replaceChildren(el('form', { id: 'login', className: 'box', onsubmit: async ev => {
+    ev.preventDefault(); botao.disabled = true;
+    const { error: erro } = await sb.auth.mfa.challengeAndVerify({ factorId: id, code: codigo.value.trim() });
+    botao.disabled = false;
+    if (erro) return aviso('Código não aceito. Tente o próximo código do aplicativo.', true);
+    await entrar();
+  } }, ...passos, el('label', {}, 'Código de 6 dígitos', codigo), botao,
+    el('button', { type: 'button', onclick: async () => { await sb.auth.signOut(); telaLogin(); } }, 'Cancelar')));
+}
 async function entrar() {
   try {
     const { data: { session } } = await sb.auth.getSession();
     if (!session) return telaLogin();
     eu = await ok(sb.from('perfis').select('*').eq('id', session.user.id).maybeSingle());
     if (!eu || !eu.ativo) { await sb.auth.signOut(); telaLogin(); return aviso('Usuário ainda não liberado. Peça a um administrador.', true); }
+    if (eu.papel === 'admin') {
+      const { data, error } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (error) throw error;
+      if (data.currentLevel !== 'aal2') return await tela2fa();
+    }
     ir('lista');
   } catch (e) { falha(e); telaLogin(); }
 }
