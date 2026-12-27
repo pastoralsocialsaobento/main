@@ -430,7 +430,7 @@ async function telaEntregas() {
       el('td', {}, destacar(b.numero, q)), el('td', {}, destacar(b.nome, q), reservaAchada(b, q)), el('td', { className: 'cpf' }, destacar(fmtCpf(b.cpf), q)),
       el('td', {}, b.alerta_mesa ? el('span', { className: 'tag' }, b.alerta_mesa) : ''))));
   app.replaceChildren(
-    el('div', { className: 'bar' },
+    el('div', { className: 'bar mes' },
       el('input', { type: 'month', value: mesEscolhido.slice(0, 7), onchange: e => { if (e.target.value) { mesEscolhido = e.target.value + '-01'; ir('entregas'); } } }),
       el('input', { type: 'search', placeholder: 'Nome, reserva, CPF, número ou telefone', size: 32, oninput: e => { q = e.target.value; desenhar(); } }), total),
     el('div', { className: 'scroll box' }, el('table', { className: 'cartoes entregas-c' },

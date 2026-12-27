@@ -57,7 +57,7 @@ mark{background:#ffe45c;color:#000;border-radius:2px}
 #msg.e{background:#a32121}
 
 /* ---------- topo: título, abas e Sair ---------- */
-header{display:flex;flex-wrap:wrap;align-items:center;column-gap:0;row-gap:8px;background:#1f3a5f;color:#fff;padding:10px 16px}
+header{position:sticky;top:0;z-index:8;display:flex;flex-wrap:wrap;align-items:center;column-gap:0;row-gap:8px;background:#1f3a5f;color:#fff;padding:10px 16px}
 header h1{font-size:17px;margin:0}
 .titulo{display:flex;align-items:center;gap:10px;margin-right:auto;min-width:0}
 .titulo img{flex:none;width:48px;height:48px;object-fit:contain;background:#fff;border-radius:8px;padding:2px}
@@ -82,12 +82,18 @@ header button.sair{flex:none;height:34px;min-height:34px;padding:0 16px;border:0
 .par>.novo,.par>label.c{white-space:nowrap}
 .par>label.c input{-webkit-appearance:none;appearance:none;flex:none;width:34px;height:20px;margin:0;padding:0;border:0;border-radius:10px;background:radial-gradient(circle 8px at 10px 10px,#fff 98%,transparent) #9aa3b2}
 .par>label.c input:checked{background:radial-gradient(circle 8px at 24px 10px,#fff 98%,transparent) #2e7d32}
-.bar.filtros>input[type=search]{border:0;padding:0 16px;background:#e6eaf0}
+.bar.filtros>input[type=search],.bar.mes>input[type=search]{border:0;padding:0 16px;background:#e6eaf0}
 .bar.filtros>select{border-radius:0;border-width:1px 0 1px 1px;text-align:center}
 .bar.filtros>select:nth-of-type(1){border-radius:10px 0 0 10px}
 .bar.filtros>select:nth-of-type(3){border-radius:0 10px 10px 0;border-right-width:1px}
 .bar.filtros>.total{opacity:.7}
 .bar.filtros .acoes button{background:none;border:0;padding:0;opacity:.8}
+
+/* ---------- entregas do mês: mesmo visual da busca, sempre centralizado ---------- */
+.bar.mes{justify-content:center;gap:10px}
+.bar.mes>input[type=search]{flex:0 1 340px;height:38px;border-radius:19px}
+.bar.mes>input[type=month]{height:38px;border-radius:10px;padding:0 12px}
+.bar.mes>strong{background:#1f3a5f;color:#fff;border-radius:17px;padding:0 16px;line-height:34px;font-weight:400;white-space:nowrap}
 
 /* ---------- computador ---------- */
 @media (min-width:701px){
@@ -121,13 +127,16 @@ label.c{min-height:44px}
 main{padding:10px}
 .box{padding:12px}
 .grid{grid-template-columns:1fr}
-.bar>input[type=search]{flex:1 0 100%}
 .bar>button.p{flex:1 1 100%}
 .bar>input,.bar>select{font-size:12px;padding:6px 9px;min-height:38px;height:38px}
 .bar>label.c{min-height:38px}
+.bar.mes{gap:8px;margin-bottom:8px}
+.bar.mes>input[type=search]{-webkit-appearance:none;appearance:none;order:-1;flex:1 0 100%;height:42px;border-radius:21px;font-size:13px}
+.bar.mes>input[type=month]{height:34px;min-height:34px;padding:0 12px;font-size:13px}
+.bar.mes>strong{font-size:13px;line-height:34px}
 button.voltar{font-size:12px;padding:6px 12px;min-height:40px}
 
-header{position:sticky;top:0;z-index:8;justify-content:center;padding:8px 10px}
+header{justify-content:center;padding:8px 10px}
 header h1{font-size:14px}
 header button{font-size:12px}
 .titulo{flex:1 0 100%;margin:0;justify-content:center;text-align:center}
@@ -191,12 +200,13 @@ label{color:#aab3c2}
 label input,label select,label textarea{color:#e4e7ec}
 header{background:#182c48}
 button.p{background:#3566a6;border-color:#3566a6;color:#fff}
+.bar.mes>strong{background:#3566a6}
 button.x{color:#ff8a80}
 .box,table,.cartoes tr{background:#1b2029;border-color:#333c4a}
 th,td{border-bottom-color:#333c4a}
 tbody tr.click:hover{background:#263248}
 .tag{background:#5a4a12;color:#ffe9a8}
-.bar.filtros>input[type=search]{background:#232a35}
+.bar.filtros>input[type=search],.bar.mes>input[type=search]{background:#232a35}
 #msg{background:#e4e7ec;color:#12151b}
 #msg.e{background:#a32121;color:#fff}
 #login img{background:#fff;padding:8px;border-radius:8px}
