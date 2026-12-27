@@ -23,3 +23,21 @@ Administradores precisam de verificação em duas etapas (Google Authenticator),
 ## Privacidade
 
 O sistema trata dados pessoais e de saúde, protegidos pela LGPD. **Nunca inclua neste repositório** planilhas, exportações, backups, senhas ou chaves secretas.
+
+## Proteção da carteirinha contra adivinhação de CPF
+
+- **Bloqueio por tentativas:** após poucos CPFs errados, o mesmo endereço
+  de rede fica temporariamente impedido de consultar.
+- **Controle no banco de dados:** o bloqueio é feito no servidor, e não
+  pode ser desligado alterando a página.
+- **Sem acesso direto às tabelas:** visitantes sem login só podem usar a
+  função de consulta, que recebe um CPF por vez e não lista beneficiários.
+- **Dados reduzidos:** o código CID não é enviado (apenas a situação do
+  laudo), e o CPF das reservas é mascarado.
+- **Somente leitura:** a carteirinha não altera cadastros.
+
+### Limitações
+
+Essas medidas dificultam a adivinhação, mas não a tornam impossível:
+quem trocar de endereço de rede pode fazer novas tentativas, e quem já
+souber o CPF de um beneficiário consegue ver a carteirinha dele.
