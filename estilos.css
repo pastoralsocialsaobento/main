@@ -257,3 +257,30 @@
 .pg-carteirinha body.voluntario{--nome:#9ec5ff;--card:#1c2330;--linha:#2e3a4f}
 .pg-carteirinha body.vulneravel{--nome:#ffe082;--card:#2a2618;--linha:#453f28}
 }
+
+/* ==================== mesa (mesa.html) ==================== */
+/* usa o visual da carteirinha (classe pg-carteirinha); aqui só o que é próprio da mesa */
+.pg-mesa label{display:block;font-size:14px}
+.pg-mesa input[type=checkbox]{width:22px;height:22px;margin:0 8px 0 0;vertical-align:middle}
+.pg-mesa .card input{margin-top:4px}
+.pg-mesa button:disabled{background:#8a918a;color:#fff;cursor:default}
+.pg-mesa button.secundario{background:none;color:var(--texto);border:1px solid var(--linha);margin-top:10px}
+.pg-mesa .usuario{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:var(--fraco);overflow-wrap:anywhere}
+.pg-mesa button.sair{width:auto;padding:6px 16px;border-radius:99px;background:#c62828;color:#fff;font-size:13px}
+.pg-mesa .total{color:var(--fraco);font-size:14px;margin:0 0 12px}
+.pg-mesa button.item{display:block;text-align:left;background:var(--card);color:var(--texto);border:1px solid var(--linha);font-weight:400;margin-bottom:8px}
+.pg-mesa .item strong,.pg-mesa .item span{display:block}
+.pg-mesa .item span{font-size:13px;color:var(--fraco)}
+.pg-mesa .linha.reserva,.pg-mesa .linha.alerta{background:#fff7dc;color:#1d261e;padding-left:10px;padding-right:10px;border-radius:8px;margin-bottom:3px}
+.pg-mesa .linha.reserva>b,.pg-mesa .linha.alerta>b{color:#6b665a}
+.pg-mesa .linha>div{overflow-wrap:anywhere}
+.pg-mesa .edicao{padding:12px 0}
+.pg-mesa .meses span.vazio{background:#ececec;color:#8a8a8a;font-weight:400}
+.pg-mesa button.entregar{margin-top:14px;font-size:18px;padding:18px}
+.pg-mesa button.entregar:disabled{background:#8a918a}
+.pg-mesa mark{background:#ffe45c;color:#000;border-radius:2px}
+.pg-mesa .qr{display:block;background:#fff;padding:8px;border-radius:8px}
+.pg-mesa dialog{width:min(92vw,420px);border:1px solid var(--linha);border-radius:16px;padding:22px;background:var(--card);color:var(--texto)}
+.pg-mesa dialog::backdrop{background:#0008}
+.pg-mesa #msg{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:max-content;max-width:90vw;background:#1c2430;color:#fff;padding:10px 16px;border-radius:8px;border:1px solid #fff5}
+.pg-mesa #msg.e{background:#a32121}
