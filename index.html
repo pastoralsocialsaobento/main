@@ -123,6 +123,9 @@ tbody tr.click:hover{background:#263248}
 #msg.e{background:#a32121;color:#fff}
 #login img{background:#fff;padding:8px;border-radius:8px}
 }
+.titulo{margin-right:auto;min-width:0}
+.boasvindas{color:#7ee2a0;font-size:12px;overflow-wrap:anywhere}
+@media (max-width:700px){.titulo{flex:1 0 100%;text-align:center}.boasvindas{font-size:11px}}
 </style>
 </head>
 <body>
@@ -278,7 +281,8 @@ async function entrar() {
 setInterval(() => { if (eu && vencido()) entrar(); }, 60000);
 function menu() {
   const b = (id, t) => el('button', { className: tela === id ? 'on' : '', onclick: () => ir(id) }, t);
-  top_.replaceChildren(el('h1', {}, TITULO), b('lista', 'Cadastros'), b('entregas', 'Entregas do mês'),
+  top_.replaceChildren(el('div', { className: 'titulo' }, el('h1', {}, TITULO),
+      el('div', { className: 'boasvindas' }, 'Bem-vindo ' + (eu.email || ''))), b('lista', 'Cadastros'), b('entregas', 'Entregas do mês'),
     b('senha', 'Meu Acesso'),
     el('button', { onclick: async () => { if (!podeSair()) return; await sb.auth.signOut(); telaLogin(); } }, 'Sair'));
   top_.hidden = false;
