@@ -12,21 +12,21 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--fundo);color:var(--texto);font:16px/1.4 system-ui,sans-serif}
 main{max-width:720px;margin:0 auto;padding:16px}
-header{background:linear-gradient(135deg,#1b5e20,#388e3c);color:#fff;border-radius:16px;padding:28px 22px;margin-bottom:16px}
+header{background:linear-gradient(135deg,var(--g1,#1b5e20),var(--g2,#388e3c));color:var(--sobre,#fff);border-radius:16px;padding:28px 22px;margin-bottom:16px}
 header{display:flex;align-items:center;gap:18px}
 header img{flex:none;width:104px;height:auto;background:#fff;border-radius:12px;padding:4px}
 h1{margin:0 0 6px;font-size:26px}header p{margin:0}
-.card{background:var(--card);border:1px solid var(--linha);border-left:6px solid #388e3c;border-radius:16px;padding:22px}
+.card{background:var(--card);border:1px solid var(--linha);border-left:6px solid var(--g2,#388e3c);border-radius:16px;padding:22px}
 input,button{font:inherit;width:100%;border-radius:10px;padding:14px}
 input{background:var(--campo);color:var(--texto);border:2px solid #4caf50;margin:8px 0 12px}
-button{background:#2e7d32;color:#fff;border:0;font-weight:700;cursor:pointer}
+button{background:var(--botao,#2e7d32);color:var(--sobre,#fff);border:0;font-weight:700;cursor:pointer}
 h2{margin:0;font-size:21px;color:var(--nome)}
 .sub{color:var(--fraco);font-size:14px;margin:4px 0 8px;padding-bottom:12px;border-bottom:1px solid var(--linha)}
 .linha{display:grid;grid-template-columns:140px 1fr;gap:8px;align-items:center;padding:12px 0;border-bottom:1px solid var(--linha)}
 .linha>b{font-size:12px;color:var(--fraco);text-transform:uppercase}
 .selo{display:inline-block;border-radius:99px;padding:3px 16px;font-size:14px;font-weight:700;background:#e8f5e9;color:#2e7d32}
 .selo.pendente{background:#fdecea;color:#c62828}
-.selo.tipo{background:#e3f2fd;color:#1565c0}
+.selo.tipo{background:var(--selo,#e8f5e9);color:var(--selo-texto,#2e7d32)}
 h3{font-size:13px;color:var(--fraco);text-transform:uppercase;margin:18px 0 10px}
 .meses{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
 .meses span{background:#e8f5e9;color:#2e7d32;border-radius:8px;text-align:center;padding:8px 2px;font-size:13px;font-weight:700}
@@ -38,6 +38,15 @@ main{padding:10px}header{gap:12px}header img{width:76px}header{padding:18px 16px
 .card{padding:16px;font-size:14px}h2{font-size:18px}
 .linha{grid-template-columns:96px 1fr}
 .meses{grid-template-columns:repeat(3,1fr)}
+}
+/* identidade visual por tipo (beneficiário continua verde) */
+body.enfermo{--g1:#8e1b1b;--g2:#c62828;--botao:#b71c1c;--nome:#b71c1c;--selo:#ffcdd2;--selo-texto:#8e1b1b}
+body.voluntario{--g1:#0d3b82;--g2:#1e66c1;--botao:#1557a8;--nome:#0d47a1;--selo:#cfe4fc;--selo-texto:#0d3b82}
+body.vulneravel{--g1:#f2b705;--g2:#ffd54f;--botao:#ffca28;--sobre:#2b2200;--nome:#745700;--selo:#ffe57f;--selo-texto:#5c4500}
+@media (prefers-color-scheme:dark){
+body.enfermo{--nome:#ff9e9e;--card:#2b1e1e;--linha:#443030}
+body.voluntario{--nome:#9ec5ff;--card:#1c2330;--linha:#2e3a4f}
+body.vulneravel{--nome:#ffe082;--card:#2a2618;--linha:#453f28}
 }
 </style>
 </head>
@@ -67,11 +76,14 @@ $('cpf').oninput = e => {
 
 function sair() {
   clearTimeout(relogio);
+  document.body.className = '';
   $('dados').replaceChildren(); $('dados').hidden = true;
   $('cpf').value = ''; $('erro').textContent = ''; $('entrada').hidden = false;
 }
 
 function mostrar(d, cpf) {
+  // 'Vulnerável' vira a classe 'vulneravel'
+  document.body.className = (d.tipo || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
   const reservas = [1, 2].flatMap(n => {
     const r = d.reservas.find(x => x.ordem === n) || {};
     return [linha('Reserva ' + n, r.nome), linha('CPF res. ' + n, r.cpf)];
