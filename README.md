@@ -20,11 +20,7 @@ O cadastro (`index.html`) é restrito a usuários autorizados. A carteirinha nã
 
 Administradores precisam de verificação em duas etapas (Google Authenticator), configurada no primeiro acesso. É possível confiar no navegador por 1 dia; use essa opção somente em aparelho pessoal com bloqueio de tela.
 
-## Privacidade
-
-O sistema trata dados pessoais e de saúde, protegidos pela LGPD. **Nunca inclua neste repositório** planilhas, exportações, backups, senhas ou chaves secretas.
-
-## Proteção da carteirinha contra adivinhação de CPF
+## Prevenções contra *enumeration*, *web scraping*, *data mining* e *data harvesting*:
 
 - **Bloqueio por tentativas:** após poucos CPFs errados, o mesmo endereço
   de rede fica temporariamente impedido de consultar.
@@ -38,6 +34,11 @@ O sistema trata dados pessoais e de saúde, protegidos pela LGPD. **Nunca inclua
 
 ### Limitações
 
-Essas medidas dificultam a adivinhação, mas não a tornam impossível:
+Essas medidas dificultam coletas de dados do tipo *enumeration*, *web scraping*,
+*data mining* e *data harvesting*, mas não a tornam impossível:
 quem trocar de endereço de rede pode fazer novas tentativas, e quem já
-souber o CPF de um beneficiário consegue ver a carteirinha dele.
+souber o CPF de um beneficiário consegue ver sua respectiva carteirinha.
+
+## Privacidade
+
+O sistema trata dados pessoais e de saúde, protegidos pela LGPD. **Nunca inclua neste repositório** planilhas, exportações, backups, senhas ou chaves secretas.
