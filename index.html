@@ -142,14 +142,15 @@ mark{background:#ffe45c;color:#000;border-radius:2px}
 .bar.filtros>select{grid-row:2;grid-column:span 2;font-size:13px;border-radius:0;border-width:1px 0 1px 1px;text-align:center}
 .bar.filtros>select:nth-of-type(1){border-radius:10px 0 0 10px}
 .bar.filtros>select:nth-of-type(3){border-radius:0 10px 10px 0;border-right-width:1px}
-.bar.filtros>label.c{grid-area:3/1/4/4;justify-self:start;gap:8px;font-size:13px}
-.bar.filtros>label.c input{-webkit-appearance:none;appearance:none;flex:none;width:34px;height:20px;min-height:0;margin:0;padding:0;border:0;border-radius:10px;background:radial-gradient(circle 8px at 10px 10px,#fff 98%,transparent) #9aa3b2}
-.bar.filtros>label.c input:checked{background:radial-gradient(circle 8px at 24px 10px,#fff 98%,transparent) #2e7d32}
+.par>label.c input{-webkit-appearance:none;appearance:none;flex:none;width:34px;height:20px;min-height:0;margin:0;padding:0;border:0;border-radius:10px;background:radial-gradient(circle 8px at 10px 10px,#fff 98%,transparent) #9aa3b2}
+.par>label.c input:checked{background:radial-gradient(circle 8px at 24px 10px,#fff 98%,transparent) #2e7d32}
 .bar.filtros>.acoes{display:contents}
-.bar.filtros .acoes button:first-child{grid-area:3/4/4/7;justify-self:end;font-size:13px;padding:0 12px;height:32px;min-height:32px;border-radius:16px}
-.bar.filtros .acoes button:not(:first-child){grid-row:4;background:none;border:0;padding:0;min-height:30px;font-size:12px;justify-self:end;opacity:.8}
-.bar.filtros .acoes button:nth-child(2){grid-column:3/5}
-.bar.filtros .acoes button:nth-child(3){grid-column:5/7}
+.par{grid-area:3/1/4/7;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 20px}
+.par>label.c{gap:8px;font-size:13px}
+.par>.novo{font-size:13px;padding:0 16px;height:32px;min-height:32px;border-radius:16px}
+.bar.filtros .acoes button{grid-row:4;background:none;border:0;padding:0;min-height:30px;font-size:12px;justify-self:end;opacity:.8}
+.bar.filtros .acoes button:nth-child(1){grid-column:3/5}
+.bar.filtros .acoes button:nth-child(2){grid-column:5/7}
 .bar.filtros>.total{grid-area:4/1/5/3;align-self:center;order:0;font-size:12px;opacity:.7}
 }
 @media (prefers-color-scheme:dark){
@@ -162,13 +163,15 @@ mark{background:#ffe45c;color:#000;border-radius:2px}
 .bar.filtros>select{width:120px;height:38px;border-radius:0;border-width:1px 0 1px 1px;text-align:center}
 .bar.filtros>select:nth-of-type(1){border-radius:10px 0 0 10px}
 .bar.filtros>select:nth-of-type(3){border-radius:0 10px 10px 0;border-right-width:1px}
-.bar.filtros>label.c{margin:0 16px;gap:8px}
-.bar.filtros>label.c input{-webkit-appearance:none;appearance:none;flex:none;width:34px;height:20px;margin:0;padding:0;border:0;border-radius:10px;background:radial-gradient(circle 8px at 10px 10px,#fff 98%,transparent) #9aa3b2;cursor:pointer}
-.bar.filtros>label.c input:checked{background:radial-gradient(circle 8px at 24px 10px,#fff 98%,transparent) #2e7d32}
-.bar.filtros .acoes button:first-child{padding:0 16px;height:34px;border-radius:17px}
+.par{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 16px;margin-left:16px}
+.par.quebrou{flex:1 0 100%;margin:10px 0 0}
+.par>label.c{gap:8px}
+.par>label.c input{-webkit-appearance:none;appearance:none;flex:none;width:34px;height:20px;margin:0;padding:0;border:0;border-radius:10px;background:radial-gradient(circle 8px at 10px 10px,#fff 98%,transparent) #9aa3b2;cursor:pointer}
+.par>label.c input:checked{background:radial-gradient(circle 8px at 24px 10px,#fff 98%,transparent) #2e7d32}
+.par>.novo{padding:0 16px;height:34px;border-radius:17px}
 .bar.filtros::after{content:'';order:1;flex-basis:100%}
 .bar.filtros>.total{order:2;margin-right:auto;font-size:13px;opacity:.7}
-.bar.filtros .acoes button:not(:first-child){order:3;background:none;border:0;padding:0;margin-left:20px;font-size:13px;opacity:.8}
+.bar.filtros .acoes button{order:3;background:none;border:0;padding:0;margin-left:20px;font-size:13px;opacity:.8}
 }
 @media (prefers-color-scheme:dark){
 .bar.filtros>input[type=search]{background:#232a35}
@@ -198,7 +201,13 @@ header>.titulo{flex:1 0 100%;margin:0;justify-content:center;text-align:center}
 .cab>button{justify-self:start;white-space:nowrap}
 .cab>h2{margin:0;text-align:center}
 /* busca: "Novo cadastro" e "Alerta de mesa" nunca quebram a linha */
-.bar.filtros .acoes button:first-child,.bar.filtros>label.c{white-space:nowrap}
+.par>.novo,.par>label.c{white-space:nowrap}
+/* Sair: fora da barra de abas, em vermelho */
+.navegacao{display:flex;flex:none;gap:10px;align-items:center}
+header button.sair{flex:none;height:34px;min-height:34px;padding:0 16px;border:0;border-radius:17px;background:#c62828;color:#fff;font-weight:600}
+@media (min-width:701px){.navegacao{margin-left:12px}.abas{margin-left:0}header.quebrou>.navegacao{margin-left:0}}
+@media (max-width:700px){.navegacao{flex:1 0 100%;gap:8px}.navegacao>.abas{flex:1 1 auto}header button.sair{height:32px;min-height:32px;padding:0 12px}.navegacao>.abas>button{white-space:nowrap;padding-left:5px;padding-right:5px}}
+@media (max-width:370px){.navegacao>.abas>button{font-size:11px;padding-left:3px;padding-right:3px}header button.sair{padding:0 9px;font-size:11px}}
 </style>
 </head>
 <body>
@@ -355,15 +364,15 @@ setInterval(() => { if (eu && vencido()) entrar(); }, 60000);
 function menu() {
   const b = (id, t) => el('button', { className: tela === id ? 'on' : '', onclick: () => ir(id) }, t);
   top_.replaceChildren(el('div', { className: 'titulo' }, el('img', { src: 'thumbs/paroquia.jpg', alt: 'Logo da paróquia' }), el('div', {}, el('h1', {}, TITULO),
-      el('div', { className: 'boasvindas' }, 'Bem-vindo ', el('strong', {}, eu.email || '')))), el('nav', { className: 'abas' }, b('lista', 'Cadastros'), b('entregas', 'Entregas do mês'),
-    b('senha', 'Meu Acesso'),
-    el('button', { onclick: async () => { if (!podeSair()) return; await sb.auth.signOut(); telaLogin(); } }, 'Sair')));
+      el('div', { className: 'boasvindas' }, 'Bem-vindo ', el('strong', {}, eu.email || '')))), el('div', { className: 'navegacao' }, el('nav', { className: 'abas' }, b('lista', 'Cadastros'), b('entregas', 'Entregas do mês'),
+    b('senha', 'Meu Acesso')),
+    el('button', { className: 'sair', onclick: async () => { if (!podeSair()) return; await sb.auth.signOut(); telaLogin(); } }, 'Sair')));
   top_.hidden = false;
   ajustarTopo();
 }
 // centraliza o topo somente quando as abas não cabem ao lado do título
 function ajustarTopo() {
-  const titulo = top_.querySelector('.titulo'), abas = top_.querySelector('.abas');
+  const titulo = top_.querySelector('.titulo'), abas = top_.querySelector('.navegacao');
   if (!titulo || !abas) return;
   top_.classList.remove('quebrou');
   top_.classList.toggle('quebrou', abas.offsetTop >= titulo.offsetTop + titulo.offsetHeight);
@@ -481,14 +490,24 @@ async function telaLista() {
     el('div', { className: 'bar filtros' },
       el('input', { type: 'search', placeholder: 'Nome, reserva, CPF, número ou telefone', value: filtro.q, size: 32, oninput: e => { filtro.q = e.target.value; desenhar(); } }),
       sel('status', 'Status'), sel('regiao', 'Região'), sel('tipo', 'Tipo'),
-      el('label', { className: 'c' }, el('input', { type: 'checkbox', checked: filtro.alerta, onchange: e => { filtro.alerta = e.target.checked; desenhar(); } }), 'Alerta de mesa'),
-      total, el('div', { className: 'acoes' }, el('button', { className: 'p', onclick: () => ir('ficha', null) }, 'Novo cadastro'),
+      el('div', { className: 'par' }, el('label', { className: 'c' }, el('input', { type: 'checkbox', checked: filtro.alerta, onchange: e => { filtro.alerta = e.target.checked; desenhar(); } }), 'Alerta de mesa'),
+      el('button', { className: 'p novo', onclick: () => ir('ficha', null) }, 'Novo cadastro')),
+      total, el('div', { className: 'acoes' },
       el('button', { onclick: ev => testarConexao(ev.target) }, 'Testar conexão'),
       eu.papel === 'admin' ? el('button', { className: 'x', onclick: ev => restaurarBackup(ev.target) }, 'Restaurar backup') : '')),
     el('div', { className: 'scroll box' }, el('table', { className: 'cartoes lista-c' },
       el('thead', {}, el('tr', {}, ['Nº', 'Nome', 'CPF', 'Telefone', 'Região', 'Tipo', 'Alerta de mesa'].map(t => el('th', {}, t)))), corpo)));
   desenhar();
+  ajustarPar();
 }
+// centraliza "Alerta de mesa" + "Novo cadastro" quando não cabem na linha da busca
+function ajustarPar() {
+  const busca = app.querySelector('.filtros>input[type=search]'), par = app.querySelector('.par');
+  if (!busca || !par) return;
+  par.classList.remove('quebrou');
+  par.classList.toggle('quebrou', par.offsetTop >= busca.offsetTop + busca.offsetHeight);
+}
+window.addEventListener('resize', ajustarPar);
 
 // ---------- ficha ----------
 // [coluna, rótulo, tipo]  tipo: texto (padrão), data, longo, lista
