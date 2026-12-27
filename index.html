@@ -129,6 +129,11 @@ tbody tr.click:hover{background:#263248}
 .titulo{display:flex;align-items:center;gap:10px}
 .titulo img{flex:none;width:48px;height:48px;object-fit:contain;background:#fff;border-radius:8px;padding:2px}
 @media (max-width:700px){.titulo{justify-content:center}.titulo img{width:44px;height:44px}}
+@media (max-width:700px){
+button.voltar{font-size:12px;padding:6px 12px;min-height:40px}
+}
+.achada{font-size:12px;font-weight:400;opacity:.75}
+mark{background:#ffe45c;color:#000;border-radius:2px}
 </style>
 </head>
 <body>
@@ -299,8 +304,43 @@ async function ir(destino, arg) {
     await ({ lista: telaLista, ficha: telaFicha, entregas: telaEntregas, senha: telaSenha })[destino](arg);
   } catch (e) { app.replaceChildren(el('p', {}, 'Não foi possível carregar.')); falha(e); }
 }
-const carregarLista = async () => lista = await tudo(() => sb.from('beneficiarios').select('*').order('numero'));
-const casa = (b, q) => !q || norm([b.numero, b.nome, b.cpf, b.cpf_original, b.telefone].join(' ')).includes(norm(q));
+const carregarLista = async () => {
+  const [pessoas, reservas] = await Promise.all([
+    tudo(() => sb.from('beneficiarios').select('*').order('numero')),
+    tudo(() => sb.from('reservas').select('beneficiario_cpf,ordem,nome').order('beneficiario_cpf').order('ordem'))]);
+  const porCpf = {};
+  for (const r of reservas) if (r.nome) (porCpf[r.beneficiario_cpf] ||= []).push(r.nome);
+  for (const b of pessoas) b.reservas = porCpf[b.cpf] || [];
+  return lista = pessoas;
+};
+// busca: ignora acentos e maiúsculas; em números, ignora também pontos, traços e parênteses
+const simples = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const soNumero = q => /^[\d\s().-]+$/.test(q) && /\d/.test(q);
+const casa = (b, q) => !q || norm([b.numero, b.nome, b.cpf, b.cpf_original, b.telefone, ...(b.reservas || [])].join(' ')).includes(norm(q))
+  || (soNumero(q) && [b.cpf, b.telefone].some(v => String(v || '').replace(/\D/g, '').includes(q.replace(/\D/g, ''))));
+// devolve o texto com o trecho buscado marcado em amarelo
+function destacar(texto, q) {
+  texto = String(texto || '').normalize('NFC');
+  const numero = soNumero(q || '');
+  const alvo = numero ? q.replace(/\D/g, '') : simples((q || '').trim());
+  if (!alvo) return texto;
+  let chave = ''; const pos = [];
+  for (let i = 0; i < texto.length; i++)
+    for (const c of simples(texto[i])) if (!numero || /\d/.test(c)) { chave += c; pos.push(i); }
+  const partes = []; let feito = 0;
+  for (let k = chave.indexOf(alvo); k >= 0; k = chave.indexOf(alvo, k + alvo.length)) {
+    const de = pos[k], ate = pos[k + alvo.length - 1] + 1;
+    partes.push(texto.slice(feito, de), el('mark', {}, texto.slice(de, ate))); feito = ate;
+  }
+  partes.push(texto.slice(feito));
+  return partes;
+}
+
+// mostra qual reserva foi encontrada pela busca
+const reservaAchada = (b, q) => {
+  const nome = q && (b.reservas || []).find(n => simples(n).includes(simples(q.trim())));
+  return nome ? el('div', { className: 'achada' }, 'Reserva: ', destacar(nome, q)) : null;
+};
 
 // ---------- teste de conexão ----------
 async function testarConexao(botao) {
@@ -357,14 +397,14 @@ async function telaLista() {
     total.textContent = r.length + ' cadastro(s)';
     corpo.replaceChildren(...r.map(b => el('tr', { className: 'click', tabIndex: 0, onclick: () => ir('ficha', b.numero),
       onkeydown: e => e.key === 'Enter' && ir('ficha', b.numero) },
-      el('td', {}, String(b.numero)), el('td', {}, b.nome || ''), el('td', { className: 'cpf' }, fmtCpf(b.cpf)), el('td', { className: 'tel' }, b.telefone || ''),
+      el('td', {}, destacar(b.numero, filtro.q)), el('td', {}, destacar(b.nome, filtro.q), reservaAchada(b, filtro.q)), el('td', { className: 'cpf' }, destacar(fmtCpf(b.cpf), filtro.q)), el('td', { className: 'tel' }, destacar(b.telefone, filtro.q)),
       el('td', {}, seloRegiao(b.regiao)), el('td', {}, textoTipo(b.tipo)), el('td', { className: 'alerta' }, b.alerta_mesa ? el('span', { className: 'tag' }, b.alerta_mesa) : ''))));
   };
   const sel = (campo, rotulo) => el('select', { onchange: e => { filtro[campo] = e.target.value; desenhar(); } },
     el('option', { value: '' }, rotulo), unicos(campo).map(v => el('option', { value: v, selected: filtro[campo] === v }, v)));
   app.replaceChildren(
     el('div', { className: 'bar filtros' },
-      el('input', { type: 'search', placeholder: 'Nome, CPF, número ou telefone', value: filtro.q, size: 32, oninput: e => { filtro.q = e.target.value; desenhar(); } }),
+      el('input', { type: 'search', placeholder: 'Nome, reserva, CPF, número ou telefone', value: filtro.q, size: 32, oninput: e => { filtro.q = e.target.value; desenhar(); } }),
       sel('status', 'Todos os status'), sel('regiao', 'Todas as regiões'), sel('tipo', 'Todos os tipos'),
       el('label', { className: 'c' }, el('input', { type: 'checkbox', checked: filtro.alerta, onchange: e => { filtro.alerta = e.target.checked; desenhar(); } }), 'Somente com alerta'),
       total, el('div', { className: 'acoes' }, el('button', { className: 'p', onclick: () => ir('ficha', null) }, 'Novo cadastro'),
@@ -380,7 +420,7 @@ async function telaLista() {
 const DADOS = [['nome', 'Nome'], ['tipo', 'Tipo', 'lista'], ['status', 'Status', 'lista'], ['classificacao', 'Classificação', 'lista'],
   ['regiao', 'Região', 'lista'], ['telefone', 'Telefone'], ['cid_2026', 'CID 2026'], ['data_visita', 'Data da visitação', 'data'],
   ['responsavel_visita', 'Responsável pela visita'], ['rua_principal', 'Rua principal'], ['numero_referencia', 'Número de referência'],
-  ['viela', 'Viela'], ['numero_casa', 'Nº da casa'], ['referencia', 'Referência', 'longo'], ['inicio', 'Início', 'data'], ['termino', 'Término', 'data'],
+  ['viela', 'Viela'], ['numero_casa', 'Nº da casa'], ['referencia', 'Referência', 'longo'],
   ['alerta_mesa', 'Alerta para a mesa', 'longo'], ['observacoes_internas', 'Observações internas', 'longo'], ['nota_planilha', 'Nota trazida da planilha']];
 const ENTREVISTA = [['apelido', 'Apelido'], ['nome_mae', 'Nome da mãe'], ['data_nascimento', 'Data de nascimento', 'data'], ['estado_civil', 'Estado civil'],
   ['esta_trabalhando', 'Está trabalhando?'], ['doenca_impede_trabalho', 'Doença ou motivo que impeça de trabalhar', 'longo'], ['ja_recebeu_cesta', 'Já recebeu cestas?'],
@@ -459,7 +499,7 @@ async function telaFicha(numero) {
     el('input', { type: 'checkbox', checked: entregas.some(e => e.mes === m), onchange: ev => marcar(b.cpf, m, ev.target) }), nomeMes(m)));
 
   app.replaceChildren(el('form', { onsubmit: gravar, oninput: e => { if (!e.target.dataset.direto) sujo = true; } },
-    el('div', { className: 'bar' }, el('button', { type: 'button', onclick: () => ir('lista') }, '← Voltar'),
+    el('div', { className: 'bar' }, el('button', { type: 'button', className: 'voltar', onclick: () => ir('lista') }, '← Voltar'),
       el('h2', {}, numero ? `Cadastro ${b.numero} — ${b.nome || ''}` : 'Novo cadastro')),
     el('div', { className: 'box' }, el('h2', {}, 'Dados'), el('div', { className: 'grid' },
       el('label', {}, 'CPF', cpf, pendente(b.cpf) && b.cpf_original ? 'Digitado na planilha: ' + b.cpf_original : ''),
@@ -502,12 +542,12 @@ async function telaEntregas() {
       el('td', {}, el('input', { type: 'checkbox', checked: marcados.has(b.cpf), 'aria-label': 'Entregue para ' + b.nome, onchange: async ev => {
         if (await marcar(b.cpf, mesEscolhido, ev.target)) { ev.target.checked ? marcados.add(b.cpf) : marcados.delete(b.cpf); contar(); }
       } })),
-      el('td', {}, String(b.numero)), el('td', {}, b.nome || ''), el('td', { className: 'cpf' }, fmtCpf(b.cpf)),
+      el('td', {}, destacar(b.numero, q)), el('td', {}, destacar(b.nome, q), reservaAchada(b, q)), el('td', { className: 'cpf' }, destacar(fmtCpf(b.cpf), q)),
       el('td', {}, b.alerta_mesa ? el('span', { className: 'tag' }, b.alerta_mesa) : ''))));
   app.replaceChildren(
     el('div', { className: 'bar' },
       el('input', { type: 'month', value: mesEscolhido.slice(0, 7), onchange: e => { if (e.target.value) { mesEscolhido = e.target.value + '-01'; ir('entregas'); } } }),
-      el('input', { type: 'search', placeholder: 'Nome, CPF, número ou telefone', size: 32, oninput: e => { q = e.target.value; desenhar(); } }), total),
+      el('input', { type: 'search', placeholder: 'Nome, reserva, CPF, número ou telefone', size: 32, oninput: e => { q = e.target.value; desenhar(); } }), total),
     el('div', { className: 'scroll box' }, el('table', { className: 'cartoes entregas-c' },
       el('thead', {}, el('tr', {}, ['Entregue', 'Nº', 'Nome', 'CPF', 'Alerta de mesa'].map(t => el('th', {}, t)))), corpo)));
   contar(); desenhar();
