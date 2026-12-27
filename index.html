@@ -89,6 +89,19 @@ label,.tag{font-size:12px}
 .cor{font-size:12px}
 .lista-c td:nth-child(2),.entregas-c td:nth-child(3){font-size:15px}
 }
+.acoes{display:contents}
+@media (max-width:700px){
+header{position:sticky;top:0;z-index:8}
+header h1{text-align:center}
+.acoes{display:flex;flex:1 0 100%;justify-content:center;flex-wrap:wrap;gap:6px}
+.acoes button{font-size:12px;padding:6px 9px;min-height:38px}.bar>input,.bar>select{font-size:12px;padding:6px 9px;min-height:38px;height:38px}.bar>label.c{min-height:38px}
+.bar.filtros{display:grid;grid-template-columns:1fr 1fr}
+.filtros>input[type=search],.filtros>.acoes{grid-column:1/-1}
+.filtros>select{width:100%}
+.filtros>label.c{justify-self:start}
+.filtros>label.c input{margin:0}
+.filtros>.total{grid-column:1/-1;order:1}
+}
 /* cores: segue o modo claro/escuro do aparelho */
 :root{color-scheme:light dark;--t-ben:#000;--t-enf:#8b0000;--t-vul:#8a6500;--t-vol:#0b2e73}
 @media (prefers-color-scheme:dark){
@@ -125,7 +138,26 @@ const URL_BANCO = 'https://azwmvhvrecevndtyoolv.supabase.co';
 const CHAVE = 'sb_publishable_sz9al2d4FiH0eV_a5hw7DA_AQhHt-29';
 const app = document.getElementById('app'), top_ = document.getElementById('top'), msg = document.getElementById('msg');
 if (!window.supabase) { app.textContent = 'Não foi possível carregar a página. Verifique a internet e recarregue.'; throw new Error('sem biblioteca'); }
-const sb = supabase.createClient(URL_BANCO, CHAVE, { auth: { storage: sessionStorage } });
+// Sessão: fica só na aba, a não ser que o admin confie no navegador (1 dia)
+const CONFIA = 'confiar_ate', PRAZO = 24 * 60 * 60 * 1000;
+const confiado = () => Date.now() < Number(localStorage.getItem(CONFIA));
+const vencido = () => localStorage.getItem(CONFIA) !== null && !confiado();
+const armazem = {
+  getItem: k => localStorage.getItem(k) ?? sessionStorage.getItem(k),
+  setItem: (k, v) => {
+    if (localStorage.getItem(CONFIA) !== null) { localStorage.setItem(k, v); sessionStorage.removeItem(k); }
+    else sessionStorage.setItem(k, v);
+  },
+  removeItem: k => {
+    localStorage.removeItem(k); sessionStorage.removeItem(k);
+    if (k.endsWith('-auth-token')) localStorage.removeItem(CONFIA);
+  }
+};
+function confiarNavegador() {
+  localStorage.setItem(CONFIA, String(Date.now() + PRAZO));
+  for (const k of Object.keys(sessionStorage).filter(k => k.startsWith('sb-'))) armazem.setItem(k, sessionStorage.getItem(k));
+}
+const sb = supabase.createClient(URL_BANCO, CHAVE, { auth: { storage: armazem } });
 let eu = null, lista = [], tela = 'lista', sujo = false;
 const filtro = { q: '', status: 'Ativo', regiao: '', tipo: '', alerta: false };
 
@@ -216,17 +248,20 @@ async function tela2fa() {
   }
   const codigo = el('input', { required: true, inputMode: 'numeric', autocomplete: 'one-time-code', pattern: '[0-9]{6}', maxLength: 6 });
   const botao = el('button', { className: 'p', type: 'submit' }, 'Confirmar');
+  const confiar = el('input', { type: 'checkbox' });
   app.replaceChildren(el('form', { id: 'login', className: 'box', onsubmit: async ev => {
     ev.preventDefault(); botao.disabled = true;
     const { error: erro } = await sb.auth.mfa.challengeAndVerify({ factorId: id, code: codigo.value.trim() });
     botao.disabled = false;
     if (erro) return aviso('Código não aceito. Tente o próximo código do aplicativo.', true);
+    if (confiar.checked) confiarNavegador();
     await entrar();
-  } }, ...passos, el('label', {}, 'Código de 6 dígitos', codigo), botao,
+  } }, ...passos, el('label', {}, 'Código de 6 dígitos', codigo), el('label', { className: 'c' }, confiar, 'Confiar neste navegador por 1 dia'), botao,
     el('button', { type: 'button', onclick: async () => { await sb.auth.signOut(); telaLogin(); } }, 'Cancelar')));
 }
 async function entrar() {
   try {
+    if (vencido()) await sb.auth.signOut({ scope: 'local' });
     const { data: { session } } = await sb.auth.getSession();
     if (!session) return telaLogin();
     eu = await ok(sb.from('perfis').select('*').eq('id', session.user.id).maybeSingle());
@@ -239,6 +274,8 @@ async function entrar() {
     ir('lista');
   } catch (e) { falha(e); telaLogin(); }
 }
+// encerra a sessão confiada quando o prazo acaba, mesmo com a página aberta
+setInterval(() => { if (eu && vencido()) entrar(); }, 60000);
 function menu() {
   const b = (id, t) => el('button', { className: tela === id ? 'on' : '', onclick: () => ir(id) }, t);
   top_.replaceChildren(el('h1', {}, TITULO), b('lista', 'Cadastros'), b('entregas', 'Entregas do mês'),
@@ -306,7 +343,7 @@ function textoTipo(tipo) {
 // ---------- lista de cadastros ----------
 async function telaLista() {
   await carregarLista();
-  const corpo = el('tbody'), total = el('span');
+  const corpo = el('tbody'), total = el('span', { className: 'total' });
   const desenhar = () => {
     const r = lista.filter(b => casa(b, filtro.q) && (!filtro.status || b.status === filtro.status)
       && (!filtro.regiao || b.regiao === filtro.regiao) && (!filtro.tipo || b.tipo === filtro.tipo) && (!filtro.alerta || b.alerta_mesa));
@@ -319,13 +356,13 @@ async function telaLista() {
   const sel = (campo, rotulo) => el('select', { onchange: e => { filtro[campo] = e.target.value; desenhar(); } },
     el('option', { value: '' }, rotulo), unicos(campo).map(v => el('option', { value: v, selected: filtro[campo] === v }, v)));
   app.replaceChildren(
-    el('div', { className: 'bar' },
+    el('div', { className: 'bar filtros' },
       el('input', { type: 'search', placeholder: 'Nome, CPF, número ou telefone', value: filtro.q, size: 32, oninput: e => { filtro.q = e.target.value; desenhar(); } }),
       sel('status', 'Todos os status'), sel('regiao', 'Todas as regiões'), sel('tipo', 'Todos os tipos'),
-      el('label', { className: 'c' }, el('input', { type: 'checkbox', checked: filtro.alerta, onchange: e => { filtro.alerta = e.target.checked; desenhar(); } }), 'Com alerta'),
-      total, el('button', { className: 'p', onclick: () => ir('ficha', null) }, 'Novo cadastro'),
+      el('label', { className: 'c' }, el('input', { type: 'checkbox', checked: filtro.alerta, onchange: e => { filtro.alerta = e.target.checked; desenhar(); } }), 'Somente com alerta'),
+      total, el('div', { className: 'acoes' }, el('button', { className: 'p', onclick: () => ir('ficha', null) }, 'Novo cadastro'),
       el('button', { onclick: ev => testarConexao(ev.target) }, 'Testar conexão'),
-      eu.papel === 'admin' ? el('button', { className: 'x', onclick: ev => restaurarBackup(ev.target) }, 'Restaurar backup') : ''),
+      eu.papel === 'admin' ? el('button', { className: 'x', onclick: ev => restaurarBackup(ev.target) }, 'Restaurar backup') : '')),
     el('div', { className: 'scroll box' }, el('table', { className: 'cartoes lista-c' },
       el('thead', {}, el('tr', {}, ['Nº', 'Nome', 'CPF', 'Telefone', 'Região', 'Tipo', 'Alerta de mesa'].map(t => el('th', {}, t)))), corpo)));
   desenhar();
