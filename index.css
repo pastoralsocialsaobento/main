@@ -1,0 +1,203 @@
+/* Estilos do cadastro (index.html). Celular: até 700px. As cores seguem o modo claro/escuro do aparelho. */
+:root{color-scheme:light dark;--t-ben:#000;--t-enf:#8b0000;--t-vul:#8a6500;--t-vol:#0b2e73}
+
+/* ---------- base ---------- */
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.4 system-ui,sans-serif;background:#f4f5f7;color:#1c2430}
+main{max-width:1100px;margin:0 auto;padding:16px}
+input,select,textarea,button{font:inherit;padding:7px 9px;border:1px solid #bbc3cf;border-radius:6px;background:#fff;color:inherit;max-width:100%}
+button{cursor:pointer}
+button.p{background:#1f3a5f;border-color:#1f3a5f;color:#fff}
+button.x{color:#a32121}
+h2{font-size:16px;margin:0 0 10px}
+label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:#4a5568}
+label input,label select,label textarea{font-size:15px;color:#1c2430}
+label.w{grid-column:1/-1}
+label.c{flex-direction:row;align-items:center;gap:6px}
+.box{background:#fff;border:1px solid #dde1e8;border-radius:10px;padding:16px;margin-bottom:14px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.scroll{overflow-x:auto}
+[hidden]{display:none!important}
+
+/* ---------- tabelas e marcações ---------- */
+table{width:100%;border-collapse:collapse;background:#fff}
+th,td{text-align:left;padding:8px;border-bottom:1px solid #e5e8ee;vertical-align:top}
+.cpf{white-space:nowrap;min-width:150px}
+.tel{min-width:165px;max-width:200px;overflow-wrap:anywhere}
+.alerta{width:150px;max-width:170px}
+tbody tr.click{cursor:pointer}
+tbody tr.click:hover{background:#eef3fb}
+.tag{display:inline-block;background:#fff0c2;border-radius:5px;padding:1px 6px;font-size:13px}
+.achada{font-size:12px;font-weight:400;opacity:.75}
+mark{background:#ffe45c;color:#000;border-radius:2px}
+
+/* região: cor escrita no nome da região */
+.cor{display:inline-block;white-space:nowrap;border:1px solid #0003;border-radius:5px;padding:1px 8px;font-size:13px}
+.cor-laranja{background:#ffe0c2;color:#7a3e00}
+.cor-azul{background:#d6e6fb;color:#123f73}
+.cor-amarelo{background:#fff5c2;color:#665200}
+.cor-verde{background:#d9efd9;color:#1e5523}
+.cor-rosa{background:#fbdfea;color:#80284f}
+.cor-cinza{background:#e6e8eb;color:#3d444d}
+.cor-marrom{background:#ecdfd6;color:#5a3b2c}
+.cor-vermelho{background:#f9d9d7;color:#8c2420}
+.cor-branco{background:#fff;color:#333}
+/* tipo de cadastro: cor da letra */
+.tipo-beneficiario{color:var(--t-ben)}
+.tipo-enfermo{color:var(--t-enf)}
+.tipo-vulneravel{color:var(--t-vul)}
+.tipo-voluntario{color:var(--t-vol)}
+
+/* ---------- login, verificação em duas etapas e avisos ---------- */
+#login{max-width:340px;margin:10vh auto}
+#login label{margin-bottom:10px}
+.chave{overflow-wrap:anywhere}
+#msg{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#1c2430;color:#fff;padding:10px 16px;border-radius:8px;max-width:90vw;z-index:9}
+#msg.e{background:#a32121}
+
+/* ---------- topo: título, abas e Sair ---------- */
+header{display:flex;flex-wrap:wrap;align-items:center;column-gap:0;row-gap:8px;background:#1f3a5f;color:#fff;padding:10px 16px}
+header h1{font-size:17px;margin:0}
+.titulo{display:flex;align-items:center;gap:10px;margin-right:auto;min-width:0}
+.titulo img{flex:none;width:48px;height:48px;object-fit:contain;background:#fff;border-radius:8px;padding:2px}
+.boasvindas{color:#7ee2a0;font-size:12px;overflow-wrap:anywhere}
+.navegacao{display:flex;flex:none;gap:10px;align-items:center}
+.abas{display:flex;flex:none}
+.abas>button{border:0;border-radius:0;border-left:1px solid #ffffff2e;background:#ffffff1f;color:#fff;height:34px;min-height:34px;padding-top:0;padding-bottom:0}
+.abas>button:first-child{border-left:0;border-radius:17px 0 0 17px}
+.abas>button:last-child{border-radius:0 17px 17px 0}
+.abas>button.on{border-color:#ffd36b;background:#ffd36b;color:#1c2430;font-weight:600}
+header button.sair{flex:none;height:34px;min-height:34px;padding:0 16px;border:0;border-radius:17px;background:#c62828;color:#fff;font-weight:600}
+
+/* ---------- ficha: título sempre no centro ---------- */
+.bar.cab{display:grid;grid-template-columns:minmax(90px,1fr) auto minmax(90px,1fr)}
+.cab>button{justify-self:start;white-space:nowrap}
+.cab>h2{margin:0;text-align:center}
+
+/* ---------- busca e filtros ---------- */
+.acoes{display:contents}
+.par{display:flex;flex-wrap:wrap;justify-content:center;align-items:center}
+.par>label.c{gap:8px}
+.par>.novo,.par>label.c{white-space:nowrap}
+.par>label.c input{-webkit-appearance:none;appearance:none;flex:none;width:34px;height:20px;margin:0;padding:0;border:0;border-radius:10px;background:radial-gradient(circle 8px at 10px 10px,#fff 98%,transparent) #9aa3b2}
+.par>label.c input:checked{background:radial-gradient(circle 8px at 24px 10px,#fff 98%,transparent) #2e7d32}
+.bar.filtros>input[type=search]{border:0;padding:0 16px;background:#e6eaf0}
+.bar.filtros>select{border-radius:0;border-width:1px 0 1px 1px;text-align:center}
+.bar.filtros>select:nth-of-type(1){border-radius:10px 0 0 10px}
+.bar.filtros>select:nth-of-type(3){border-radius:0 10px 10px 0;border-right-width:1px}
+.bar.filtros>.total{opacity:.7}
+.bar.filtros .acoes button{background:none;border:0;padding:0;opacity:.8}
+
+/* ---------- computador ---------- */
+@media (min-width:701px){
+.navegacao{margin-left:12px}
+/* classe posta por ajustarTopo() quando as abas não cabem ao lado do título */
+header.quebrou{justify-content:center}
+header.quebrou>.titulo{margin:0;justify-content:center;text-align:center}
+header.quebrou>.navegacao{margin-left:0}
+.bar.filtros{gap:10px 0}
+.bar.filtros>input[type=search]{flex:1 1 240px;min-width:0;height:38px;border-radius:19px;margin-right:12px}
+.bar.filtros>select{width:120px;height:38px}
+.par{gap:8px 16px;margin-left:16px}
+/* classe posta por ajustarPar() quando o par não cabe na linha da busca */
+.par.quebrou{flex:1 0 100%;margin:10px 0 0}
+.par>label.c input{cursor:pointer}
+.par>.novo{padding:0 16px;height:34px;border-radius:17px}
+.bar.filtros::after{content:'';order:1;flex-basis:100%}
+.bar.filtros>.total{order:2;margin-right:auto;font-size:13px}
+.bar.filtros .acoes button{order:3;margin-left:20px;font-size:13px}
+}
+
+/* ---------- celular ---------- */
+@media (max-width:700px){
+/* campos de formulário em 16px para o iPhone não dar zoom (a busca e os filtros usam letra menor) */
+input,select,textarea,button,label input,label select,label textarea{font-size:16px;min-height:44px}
+input[type=checkbox]{width:24px;height:24px;min-height:0}
+body{font-size:14px}
+h2{font-size:15px}
+label,.tag,.cor{font-size:12px}
+label.c{min-height:44px}
+main{padding:10px}
+.box{padding:12px}
+.grid{grid-template-columns:1fr}
+.bar>input[type=search]{flex:1 0 100%}
+.bar>button.p{flex:1 1 100%}
+.bar>input,.bar>select{font-size:12px;padding:6px 9px;min-height:38px;height:38px}
+.bar>label.c{min-height:38px}
+button.voltar{font-size:12px;padding:6px 12px;min-height:40px}
+
+header{position:sticky;top:0;z-index:8;justify-content:center;padding:8px 10px}
+header h1{font-size:14px}
+header button{font-size:12px}
+.titulo{flex:1 0 100%;margin:0;justify-content:center;text-align:center}
+.titulo img{width:44px;height:44px}
+.boasvindas{font-size:11px}
+.navegacao{flex:1 0 100%;gap:8px}
+.navegacao>.abas{flex:1 1 auto}
+.navegacao>.abas>button{flex:1 1 auto;height:32px;min-height:32px;white-space:nowrap;padding-left:5px;padding-right:5px}
+header button.sair{height:32px;min-height:32px;padding:0 12px}
+
+.bar.filtros{display:grid;grid-template-columns:repeat(6,1fr);gap:8px 0;margin-bottom:8px}
+.bar.filtros>input[type=search]{-webkit-appearance:none;appearance:none;grid-area:1/1/2/7;height:42px;border-radius:21px;font-size:13px}
+.bar.filtros>input[type=search]::placeholder{font-size:13px}
+.bar.filtros>select{grid-row:2;grid-column:span 2;width:100%;min-width:0;font-size:13px}
+.par{grid-area:3/1/4/7;gap:8px 20px}
+.par>label.c{font-size:13px}
+.par>label.c input{min-height:0}
+.par>.novo{font-size:13px;padding:0 16px;height:32px;min-height:32px;border-radius:16px}
+.bar.filtros>.total{grid-area:4/1/5/3;align-self:center;font-size:12px}
+.bar.filtros .acoes button{grid-row:4;min-height:30px;font-size:12px;justify-self:end}
+.bar.filtros .acoes button:nth-child(1){grid-column:3/5}
+.bar.filtros .acoes button:nth-child(2){grid-column:5/7}
+
+/* tabelas viram cartões */
+.scroll.box{padding:0;border:0;background:none;overflow:visible}
+table.cartoes,.cartoes tbody{display:block;background:none}
+.cartoes thead{display:none}
+.cartoes tr{display:grid;gap:4px 10px;background:#fff;border:1px solid #dde1e8;border-radius:10px;padding:12px;margin-bottom:10px}
+table.cartoes td{display:block;border:0;padding:0;width:auto;min-width:0;max-width:none;overflow-wrap:anywhere}
+table.cartoes td:empty{display:none}
+.lista-c tr{grid-template-columns:auto 1fr}
+.lista-c td:nth-child(1){grid-area:2/1}
+.lista-c td:nth-child(1)::before{content:"Nº "}
+.lista-c td:nth-child(2){grid-area:1/1/2/3;font-weight:600;font-size:15px}
+.lista-c td:nth-child(3){grid-area:2/2}
+.lista-c td:nth-child(4){grid-area:3/1/4/3}
+.lista-c td:nth-child(5){grid-area:4/1}
+.lista-c td:nth-child(6){grid-area:4/2;justify-self:end}
+.lista-c td:nth-child(7){grid-area:5/1/6/3}
+.entregas-c tr{grid-template-columns:32px auto 1fr;align-items:center}
+.entregas-c td:nth-child(1){grid-area:1/1/4/2}
+.entregas-c td:nth-child(2){grid-area:2/2}
+.entregas-c td:nth-child(2)::before{content:"Nº "}
+.entregas-c td:nth-child(3){grid-area:1/2/2/4;font-weight:600;font-size:15px}
+.entregas-c td:nth-child(4){grid-area:2/3}
+.entregas-c td:nth-child(5){grid-area:3/2/4/4}
+}
+
+/* celular estreito: abas e Sair em uma linha só */
+@media (max-width:370px){
+.navegacao>.abas>button{font-size:11px;padding-left:3px;padding-right:3px}
+header button.sair{padding:0 9px;font-size:11px}
+}
+
+/* ---------- modo escuro ---------- */
+@media (prefers-color-scheme:dark){
+:root{--t-ben:#fff;--t-enf:#ff8a80;--t-vul:#e8c547;--t-vol:#8ab4ff}
+body{background:#12151b;color:#e4e7ec}
+input,select,textarea,button{background:#232a35;border-color:#465063}
+label{color:#aab3c2}
+label input,label select,label textarea{color:#e4e7ec}
+header{background:#182c48}
+button.p{background:#3566a6;border-color:#3566a6;color:#fff}
+button.x{color:#ff8a80}
+.box,table,.cartoes tr{background:#1b2029;border-color:#333c4a}
+th,td{border-bottom-color:#333c4a}
+tbody tr.click:hover{background:#263248}
+.tag{background:#5a4a12;color:#ffe9a8}
+.bar.filtros>input[type=search]{background:#232a35}
+#msg{background:#e4e7ec;color:#12151b}
+#msg.e{background:#a32121;color:#fff}
+#login img{background:#fff;padding:8px;border-radius:8px}
+}
