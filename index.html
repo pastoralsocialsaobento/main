@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="pg-cadastro">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://cdn.jsdelivr.net 'unsafe-inline'; style-src 'self'; img-src 'self' data:; connect-src https://azwmvhvrecevndtyoolv.supabase.co; base-uri 'none'; form-action 'none'">
 <title>Cadastro da Pastoral Social - Paróquia São Bento do Morumbi [em desenvolvimento]</title>
-<link rel="stylesheet" href="index.css">
+<link rel="stylesheet" href="estilos.css">
 </head>
 <body>
 <header hidden id="top"></header>
@@ -252,7 +252,7 @@ async function restaurarBackup(botao) {
   finally { botao.disabled = false; botao.textContent = 'Restaurar backup'; }
 }
 
-// cores (definidas no index.css) conforme a cor escrita na região; sem cor no nome, fica sem destaque
+// cores (definidas no estilos.css) conforme a cor escrita na região; sem cor no nome, fica sem destaque
 const CORES = ['laranja', 'azul', 'amarelo', 'verde', 'rosa', 'cinza', 'marrom', 'vermelho', 'branco'];
 function seloRegiao(regiao) {
   const cor = CORES.find(c => norm(regiao).includes(c));

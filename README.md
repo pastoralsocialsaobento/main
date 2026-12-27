@@ -12,7 +12,7 @@ Sistema de cadastro da Pastoral Social da Paróquia São Bento do Morumbi. **Em 
 
 ## Tecnologia
 
-Duas páginas (`index.html` e `carteirinhas.html`, cada uma com seu arquivo `.css`) em HTML, CSS e JavaScript, com [Supabase](https://supabase.com) para autenticação e banco de dados. Publicada pelo GitHub Pages.
+Duas páginas (`index.html` e `carteirinhas.html`, com os estilos das duas em `estilos.css`) em HTML, CSS e JavaScript, com [Supabase](https://supabase.com) para autenticação e banco de dados. Publicada pelo GitHub Pages.
 
 ## Acesso
 
