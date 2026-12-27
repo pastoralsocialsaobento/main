@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://cdn.jsdelivr.net 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://azwmvhvrecevndtyoolv.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://cdn.jsdelivr.net 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://azwmvhvrecevndtyoolv.supabase.co; base-uri 'none'; form-action 'none'">
 <title>Cadastro da Pastoral Social - Paróquia São Bento do Morumbi [em desenvolvimento]</title>
 <style>
 *{box-sizing:border-box}
@@ -126,6 +126,9 @@ tbody tr.click:hover{background:#263248}
 .titulo{margin-right:auto;min-width:0}
 .boasvindas{color:#7ee2a0;font-size:12px;overflow-wrap:anywhere}
 @media (max-width:700px){.titulo{flex:1 0 100%;text-align:center}.boasvindas{font-size:11px}}
+.titulo{display:flex;align-items:center;gap:10px}
+.titulo img{flex:none;width:48px;height:48px;object-fit:contain;background:#fff;border-radius:8px;padding:2px}
+@media (max-width:700px){.titulo{justify-content:center}.titulo img{width:44px;height:44px}}
 </style>
 </head>
 <body>
@@ -281,8 +284,8 @@ async function entrar() {
 setInterval(() => { if (eu && vencido()) entrar(); }, 60000);
 function menu() {
   const b = (id, t) => el('button', { className: tela === id ? 'on' : '', onclick: () => ir(id) }, t);
-  top_.replaceChildren(el('div', { className: 'titulo' }, el('h1', {}, TITULO),
-      el('div', { className: 'boasvindas' }, 'Bem-vindo ' + (eu.email || ''))), b('lista', 'Cadastros'), b('entregas', 'Entregas do mês'),
+  top_.replaceChildren(el('div', { className: 'titulo' }, el('img', { src: 'thumbs/paroquia.jpg', alt: 'Logo da paróquia' }), el('div', {}, el('h1', {}, TITULO),
+      el('div', { className: 'boasvindas' }, 'Bem-vindo ' + (eu.email || '')))), b('lista', 'Cadastros'), b('entregas', 'Entregas do mês'),
     b('senha', 'Meu Acesso'),
     el('button', { onclick: async () => { if (!podeSair()) return; await sb.auth.signOut(); telaLogin(); } }, 'Sair'));
   top_.hidden = false;
