@@ -7,6 +7,7 @@ Sistema de cadastro da Pastoral Social da Paróquia São Bento do Morumbi. **Em 
 - Cadastro e consulta de beneficiários, enfermos, vulneráveis e voluntários
 - Busca e filtros por status, região, tipo e alerta
 - Controle das entregas do mês
+- Layout adaptado para celular e modo claro/escuro automático
 
 ## Tecnologia
 
@@ -15,6 +16,8 @@ Uma única página (`index.html`) em HTML, CSS e JavaScript, com [Supabase](http
 ## Acesso
 
 Restrito a usuários autorizados. Para obter acesso, fale com um administrador da Pastoral.
+
+Administradores precisam de verificação em duas etapas (Google Authenticator), configurada no primeiro acesso. É possível confiar no navegador por 1 dia; use essa opção somente em aparelho pessoal com bloqueio de tela.
 
 ## Privacidade
 
