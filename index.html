@@ -162,7 +162,7 @@ function confiarNavegador() {
 }
 const sb = supabase.createClient(URL_BANCO, CHAVE, { auth: { storage: armazem } });
 let eu = null, lista = [], tela = 'lista', sujo = false;
-const filtro = { q: '', status: 'Ativo', regiao: '', tipo: '', alerta: false };
+const filtro = { q: '', status: '', regiao: '', tipo: '', alerta: false };
 
 // ---------- utilidades (os dados entram sempre como texto, nunca como HTML) ----------
 function el(tag, props = {}, ...filhos) {

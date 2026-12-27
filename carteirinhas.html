@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://azwmvhvrecevndtyoolv.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<title>Carteirinha - Pastoral Social</title>
+<style>
+:root{color-scheme:light dark;--fundo:#f3f6f3;--card:#fff;--linha:#dfe8df;--texto:#1d261e;--fraco:#667066;--nome:#1b5e20;--campo:#fff}
+@media (prefers-color-scheme:dark){:root{--fundo:#171614;--card:#1f2a1f;--linha:#2b3a2c;--texto:#eef2ee;--fraco:#9aa39a;--nome:#a5d6a7;--campo:#1b2d1c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--texto);font:16px/1.4 system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:16px}
+header{background:linear-gradient(135deg,#1b5e20,#388e3c);color:#fff;border-radius:16px;padding:28px 22px;margin-bottom:16px}
+h1{margin:0 0 6px;font-size:26px}header p{margin:0}
+.card{background:var(--card);border:1px solid var(--linha);border-left:6px solid #388e3c;border-radius:16px;padding:22px}
+input,button{font:inherit;width:100%;border-radius:10px;padding:14px}
+input{background:var(--campo);color:var(--texto);border:2px solid #4caf50;margin:8px 0 12px}
+button{background:#2e7d32;color:#fff;border:0;font-weight:700;cursor:pointer}
+h2{margin:0;font-size:21px;color:var(--nome)}
+.sub{color:var(--fraco);font-size:14px;margin:4px 0 8px;padding-bottom:12px;border-bottom:1px solid var(--linha)}
+.linha{display:grid;grid-template-columns:140px 1fr;gap:8px;align-items:center;padding:12px 0;border-bottom:1px solid var(--linha)}
+.linha>b{font-size:12px;color:var(--fraco);text-transform:uppercase}
+.selo{display:inline-block;border-radius:99px;padding:3px 16px;font-size:14px;font-weight:700;background:#e8f5e9;color:#2e7d32}
+.selo.pendente{background:#fdecea;color:#c62828}
+.selo.tipo{background:#e3f2fd;color:#1565c0}
+h3{font-size:13px;color:var(--fraco);text-transform:uppercase;margin:18px 0 10px}
+.meses{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.meses span{background:#e8f5e9;color:#2e7d32;border-radius:8px;text-align:center;padding:8px 2px;font-size:13px;font-weight:700}
+#erro{color:#e5534b;margin:12px 0 0;min-height:1.4em}
+#sair{margin-top:16px}
+[hidden]{display:none!important}
+@media (max-width:600px){
+main{padding:10px}header{padding:18px 16px}h1{font-size:21px}header p{font-size:14px}
+.card{padding:16px;font-size:14px}h2{font-size:18px}
+.linha{grid-template-columns:96px 1fr}
+.meses{grid-template-columns:repeat(3,1fr)}
+}
+</style>
+</head>
+<body>
+<main>
+<header><h1>📋 Pastoral Social</h1><p>Carteirinha · Jardim Colombo</p></header>
+<form id="entrada" class="card">
+  <label for="cpf">Digite o seu CPF</label>
+  <input id="cpf" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="000.000.000-00" required>
+  <button>Ver minha carteirinha</button>
+  <p id="erro" role="alert"></p>
+</form>
+<div id="dados" hidden></div>
+</main>
+<script>
+const URL_BANCO = 'https://azwmvhvrecevndtyoolv.supabase.co', CHAVE = 'sb_publishable_sz9al2d4FiH0eV_a5hw7DA_AQhHt-29';
+const $ = id => document.getElementById(id);
+const el = (tag, cls, ...filhos) => { const n = document.createElement(tag); if (cls) n.className = cls; n.append(...filhos); return n; };
+const linha = (rotulo, valor) => el('div', 'linha', el('b', '', rotulo), el('div', '', valor || '—'));
+const MESES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+let relogio;
+
+$('cpf').oninput = e => {
+  e.target.value = e.target.value.replace(/\D/g, '').slice(0, 11)
+    .replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+};
+
+function sair() {
+  clearTimeout(relogio);
+  $('dados').replaceChildren(); $('dados').hidden = true;
+  $('cpf').value = ''; $('erro').textContent = ''; $('entrada').hidden = false;
+}
+
+function mostrar(d, cpf) {
+  const reservas = [1, 2].flatMap(n => {
+    const r = d.reservas.find(x => x.ordem === n) || {};
+    return [linha('Reserva ' + n, r.nome), linha('CPF res. ' + n, r.cpf)];
+  });
+  const meses = d.entregas.map(m => el('span', '', '✓ ' + MESES[+m.slice(5, 7) - 1] + '/' + m.slice(2, 4)));
+  const botao = el('button', '', 'Sair'); botao.id = 'sair'; botao.onclick = sair;
+  $('dados').replaceChildren(el('div', 'card',
+    el('h2', '', d.nome || ''), el('div', 'sub', `Nº ${d.numero} · CPF ${cpf}`),
+    linha('Tipo', d.tipo && el('span', 'selo tipo', d.tipo)),
+    linha('Status', d.status && el('span', 'selo', d.status)),
+    linha('Laudo', d.laudo ? el('span', 'selo ' + d.laudo, d.laudo === 'ok' ? 'Laudo OK' : 'Laudo pendente') : ' '),
+    ...reservas,
+    el('h3', '', '📦 Histórico de entregas'),
+    meses.length ? el('div', 'meses', ...meses) : el('p', '', 'Nenhuma entrega nos últimos 12 meses.')), botao);
+  $('entrada').hidden = true; $('dados').hidden = false;
+  // volta à tela inicial depois de 3 minutos (celular compartilhado)
+  relogio = setTimeout(sair, 180000);
+}
+
+$('entrada').onsubmit = async ev => {
+  ev.preventDefault();
+  const cpf = $('cpf').value, erro = $('erro');
+  if (cpf.replace(/\D/g, '').length !== 11) return erro.textContent = 'Digite os 11 números do CPF.';
+  erro.textContent = 'Consultando…';
+  try {
+    const resp = await fetch(URL_BANCO + '/rest/v1/rpc/carteirinha', { method: 'POST', cache: 'no-store',
+      headers: { apikey: CHAVE, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_cpf: cpf }) });
+    if (!resp.ok) throw new Error();
+    const d = await resp.json();
+    if (!d) erro.textContent = 'CPF não encontrado.';
+    else if (d.bloqueado) erro.textContent = 'Muitas tentativas. Tente de novo mais tarde.';
+    else mostrar(d, cpf);
+  } catch { erro.textContent = 'Não foi possível consultar. Tente novamente.'; }
+};
+</script>
+</body>
+</html>
