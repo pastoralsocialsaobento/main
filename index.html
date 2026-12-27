@@ -79,6 +79,37 @@ table.cartoes td:empty{display:none}
 .entregas-c td:nth-child(4){grid-area:2/3}
 .entregas-c td:nth-child(5){grid-area:3/2/4/4}
 }
+/* fonte menor no celular (campos ficam em 16px para o iPhone não dar zoom) */
+@media (max-width:700px){
+body{font-size:14px}
+header h1{font-size:14px}
+header button{font-size:12px}
+h2{font-size:15px}
+label,.tag{font-size:12px}
+.cor{font-size:12px}
+.lista-c td:nth-child(2),.entregas-c td:nth-child(3){font-size:15px}
+}
+/* cores: segue o modo claro/escuro do aparelho */
+:root{color-scheme:light dark;--t-ben:#000;--t-enf:#8b0000;--t-vul:#8a6500;--t-vol:#0b2e73}
+@media (prefers-color-scheme:dark){
+:root{--t-ben:#fff;--t-enf:#ff8a80;--t-vul:#e8c547;--t-vol:#8ab4ff}
+body{background:#12151b;color:#e4e7ec}
+input,select,textarea,button{background:#232a35;border-color:#465063}
+label{color:#aab3c2}
+label input,label select,label textarea{color:#e4e7ec}
+header{background:#182c48}
+header button{color:#e4e7ec}
+header button.on{background:#ffd36b;border-color:#ffd36b;color:#1c2430}
+button.p{background:#3566a6;border-color:#3566a6;color:#fff}
+button.x{color:#ff8a80}
+.box,table,.cartoes tr{background:#1b2029;border-color:#333c4a}
+th,td{border-bottom-color:#333c4a}
+tbody tr.click:hover{background:#263248}
+.tag{background:#5a4a12;color:#ffe9a8}
+#msg{background:#e4e7ec;color:#12151b}
+#msg.e{background:#a32121;color:#fff}
+#login img{background:#fff;padding:8px;border-radius:8px}
+}
 </style>
 </head>
 <body>
@@ -266,7 +297,7 @@ function seloRegiao(regiao) {
 }
 
 // cor da letra conforme o tipo (sem moldura)
-const CORES_TIPO = { BENEFICIARIO: '#000', ENFERMO: '#8b0000', VULNERAVEL: '#8a6500', VOLUNTARIO: '#0b2e73' };
+const CORES_TIPO = { BENEFICIARIO: 'var(--t-ben)', ENFERMO: 'var(--t-enf)', VULNERAVEL: 'var(--t-vul)', VOLUNTARIO: 'var(--t-vol)' };
 function textoTipo(tipo) {
   const chave = (tipo || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toUpperCase();
   return el('span', { style: `color:${CORES_TIPO[chave] || 'inherit'}` }, tipo || '');
