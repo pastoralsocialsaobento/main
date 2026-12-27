@@ -193,6 +193,12 @@ header>.titulo{flex:1 0 100%;margin:0;justify-content:center;text-align:center}
 .abas{flex:1 0 100%}
 .abas>button{flex:1 1 auto;height:32px;min-height:32px}
 }
+/* ficha: título sempre no centro da página */
+.bar.cab{display:grid;grid-template-columns:minmax(90px,1fr) auto minmax(90px,1fr)}
+.cab>button{justify-self:start;white-space:nowrap}
+.cab>h2{margin:0;text-align:center}
+/* busca: "Novo cadastro" e "Alerta de mesa" nunca quebram a linha */
+.bar.filtros .acoes button:first-child,.bar.filtros>label.c{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -568,8 +574,8 @@ async function telaFicha(numero) {
     el('input', { type: 'checkbox', checked: entregas.some(e => e.mes === m), onchange: ev => marcar(b.cpf, m, ev.target) }), nomeMes(m)));
 
   app.replaceChildren(el('form', { onsubmit: gravar, oninput: e => { if (!e.target.dataset.direto) sujo = true; } },
-    el('div', { className: 'bar' }, el('button', { type: 'button', className: 'voltar', onclick: () => ir('lista') }, '← Voltar'),
-      el('h2', {}, numero ? `Cadastro ${b.numero} — ${b.nome || ''}` : 'Novo cadastro')),
+    el('div', { className: 'bar cab' }, el('button', { type: 'button', className: 'voltar', onclick: () => ir('lista') }, '← Voltar'),
+      el('h2', {}, numero ? `N.º ${b.numero} — ${b.nome || ''}` : 'Novo cadastro')),
     el('div', { className: 'box' }, el('h2', {}, 'Dados'), el('div', { className: 'grid' },
       el('label', {}, 'CPF', cpf, pendente(b.cpf) && b.cpf_original ? 'Digitado na planilha: ' + b.cpf_original : ''),
       DADOS.map(d => campo(d, numero ? b[d[0]] : (d[0] === 'status' ? 'Ativo' : ''), eD)))),
