@@ -1,6 +1,7 @@
 # Banco de dados (Supabase)
 
 Estrutura do banco do Cadastro da Pastoral Social: tabelas, funções e regras de acesso.
+Esta pasta fica no repositório, mas não é publicada no GitHub Pages.
 **Aqui não há dados.** Nunca inclua neste repositório planilhas, exportações, e-mails de usuários, senhas ou chaves secretas.
 
 ## Arquivos e ordem de execução
@@ -11,7 +12,7 @@ Estrutura do banco do Cadastro da Pastoral Social: tabelas, funções e regras d
 | 2 | `02_acesso.sql` | perfis, verificação em duas etapas e regras de acesso |
 | 3 | `03_backup.sql` | tabelas de backup e restauração |
 | 4 | `04_historico.sql` | histórico de alterações |
-| 5 | `05_carteirinha.sql` | consulta pública por CPF |
+| 5 | `05_carteirinha.sql` | consulta por CPF, desabilitada por padrão ([`tools/`](../tools/README.md)) |
 | 6 | `06_manter_ativo.sql` | chamada contra a pausa por inatividade |
 | 7 | `07_mesa.sql` | mesa de entregas por link temporário |
 | 8 | `08_carteirinha_link.sql` | carteirinha por link fixo, para QR code |
@@ -51,19 +52,10 @@ e o alerta "Atualizar CPF", retirado quando um CPF real é informado.
 
 - **Administrador:** precisa de perfil ativo, papel `admin` e verificação em duas etapas.
 - **Papel `usuario`:** existe, mas hoje não acessa os dados do cadastro.
-- **Sem login:** não lê tabelas. Só chama `carteirinha`, `carteirinha_por_codigo`, `manter_ativo` e as funções da mesa
+- **Sem login:** não lê tabelas. Só chama `carteirinha_por_codigo`, `manter_ativo` e as funções da mesa
   (`mesa_entrar`, `mesa_sair`, `mesa_buscar`, `mesa_ficha`, `mesa_salvar_reservas`, `mesa_entregar`).
   As da mesa, exceto `mesa_entrar` e `mesa_sair`, exigem um código de sessão válido.
-
-### Liberar um usuário
-
-Crie o login em **Authentication > Users** e rode, trocando o e-mail:
-
-```sql
-update public.perfis set papel = 'admin', ativo = true where email = 'pessoa@exemplo.com';
-```
-
-Para bloquear, use `ativo = false`.
+  A consulta por CPF (`carteirinha`) só fica disponível quando habilitada.
 
 ## Backup e restauração
 
@@ -71,15 +63,6 @@ Para bloquear, use `ativo = false`.
 - **Não se atualiza sozinho.** `restaurar_backup` volta o cadastro à data do backup, informada por `info_backup`.
 - Antes de sobrescrever, o estado atual é copiado para `antes_restauracao`.
 - Fica no mesmo projeto: não protege contra a exclusão ou perda do projeto.
-
-## Consultar o histórico
-
-```sql
-select quando, usuario, tabela, acao, registro, dados
-from private.historico
-order by quando desc
-limit 50;
-```
 
 ## Configurado fora do SQL (conferir no painel)
 
