@@ -17,7 +17,6 @@
 <script>
 'use strict';
 // A chave publicável pode ficar no HTML: quem protege os dados são o login e as regras (RLS) do banco.
-const TITULO = 'Cadastro da Pastoral Social - Paróquia São Bento do Morumbi [em desenvolvimento]';
 const URL_BANCO = 'https://azwmvhvrecevndtyoolv.supabase.co';
 const CHAVE = 'sb_publishable_sz9al2d4FiH0eV_a5hw7DA_AQhHt-29';
 const app = document.getElementById('app'), top_ = document.getElementById('top'), msg = document.getElementById('msg');
@@ -171,8 +170,7 @@ async function entrar() {
 setInterval(() => { if (eu && vencido()) entrar(); }, 60000);
 function menu() {
   const b = (id, t) => el('button', { className: tela === id ? 'on' : '', onclick: () => ir(id) }, t);
-  top_.replaceChildren(el('div', { className: 'titulo' }, el('img', { src: 'thumbs/paroquia.jpg', alt: 'Logo da paróquia' }), el('div', {}, el('h1', {}, TITULO),
-      el('div', { className: 'boasvindas' }, 'Bem-vindo(a) ', el('strong', {}, eu.email || '')))), el('div', { className: 'navegacao' }, el('nav', { className: 'abas' }, b('lista', 'Cadastros'), b('entregas', 'Entregas'),
+  top_.replaceChildren(el('div', { className: 'titulo' }, el('img', { src: 'thumbs/paroquia.jpg', alt: 'Logo da paróquia' }), el('div', {}, el('h1', {}, 'Pastoral Social'))), el('div', { className: 'navegacao' }, el('nav', { className: 'abas' }, b('lista', 'Cadastros'), b('entregas', 'Entregas'),
     eu.papel === 'admin' ? b('mesa', 'Mesa') : '', b('senha', 'Meu Acesso')),
     el('button', { className: 'sair', onclick: async () => { if (!podeSair()) return; sessionStorage.removeItem(LINKS); await sb.auth.signOut(); telaLogin(); } }, 'Sair')));
   top_.hidden = false;
@@ -276,32 +274,31 @@ const seloTipo = tipo => tipo ? el('span', { className: 'selo ' + classeTipo(tip
 // ---------- lista de cadastros ----------
 async function telaLista() {
   await carregarLista();
-  const corpo = el('tbody'), total = el('span', { className: 'total' });
+  const corpo = el('tbody'), total = el('p', { className: 'total' });
   const desenhar = () => {
     const r = lista.filter(b => casa(b, filtro.q) && (!filtro.status || b.status === filtro.status)
       && (!filtro.regiao || b.regiao === filtro.regiao) && (!filtro.tipo || b.tipo === filtro.tipo) && (!filtro.alerta || b.alerta_mesa));
     total.textContent = r.length + ' cadastro(s)';
     corpo.replaceChildren(...r.map(b => el('tr', { className: 'click ' + classeTipo(b.tipo) + (b.status === 'Inativo' ? ' inativo' : ''), tabIndex: 0, onclick: () => ir('ficha', b.numero),
       onkeydown: e => e.key === 'Enter' && ir('ficha', b.numero) },
-      el('td', {}, el('span', { className: 'num' }, destacar(b.numero, filtro.q))),
-      el('td', {}, seloTipo(b.tipo)),
-      el('td', {}, b.status === 'Inativo' ? el('span', { className: 'selo inativo' }, 'Inativo') : '', destacar(b.nome, filtro.q), reservaAchada(b, filtro.q)),
+      el('td', { className: 'num' }, destacar(b.numero, filtro.q)),
+      el('td', {}, b.status === 'Inativo' ? el('span', { className: 'selo inativo' }, 'Inativo') : '', destacar(b.nome, filtro.q), reservaAchada(b, filtro.q),
+        b.alerta_mesa ? el('div', { className: 'alerta-nome' }, '⚠️ ' + b.alerta_mesa) : ''),
       el('td', { className: 'cpf' }, destacar(fmtCpf(b.cpf), filtro.q)), el('td', { className: 'tel' }, destacar(b.telefone, filtro.q)),
-      el('td', {}, seloRegiao(b.regiao)), el('td', { className: 'alerta' }, b.alerta_mesa ? el('span', { className: 'tag al' }, b.alerta_mesa) : ''))));
+      el('td', {}, seloRegiao(b.regiao)), el('td', {}, seloTipo(b.tipo)))));
   };
   const sel = (campo, rotulo) => el('select', { onchange: e => { filtro[campo] = e.target.value; desenhar(); } },
     el('option', { value: '' }, rotulo), unicos(campo).map(v => el('option', { value: v, selected: filtro[campo] === v }, v)));
   app.replaceChildren(
-    el('div', { className: 'box painel' }, el('div', { className: 'bar filtros' },
-      el('input', { type: 'search', placeholder: 'Nome, reserva, CPF, número ou telefone', value: filtro.q, size: 32, oninput: e => { filtro.q = e.target.value; desenhar(); } }),
+    el('div', { className: 'painel' }, el('div', { className: 'bar filtros' },
+      el('input', { type: 'search', placeholder: 'Buscar nome, CPF, número ou telefone', value: filtro.q, size: 32, oninput: e => { filtro.q = e.target.value; desenhar(); } }),
       sel('status', 'Status'), sel('regiao', 'Região'), sel('tipo', 'Tipo'),
       el('div', { className: 'par' }, el('label', { className: 'c' }, el('input', { type: 'checkbox', checked: filtro.alerta, onchange: e => { filtro.alerta = e.target.checked; desenhar(); } }), 'Alerta de mesa'),
       el('button', { className: 'p novo', onclick: () => ir('ficha', null) }, 'Novo cadastro')),
-      total, el('div', { className: 'acoes' },
-      el('button', { onclick: ev => testarConexao(ev.target) }, 'Testar conexão'),
-      eu.papel === 'admin' ? el('button', { className: 'x', onclick: ev => restaurarBackup(ev.target) }, 'Restaurar backup') : ''))),
+    )),
+    total,
     el('div', { className: 'scroll box lista' }, el('table', { className: 'cartoes lista-c' },
-      el('thead', {}, el('tr', {}, ['Nº', 'Tipo', 'Nome', 'CPF', 'Telefone', 'Região', 'Alerta de mesa'].map(t => el('th', {}, t)))), corpo)));
+      el('thead', {}, el('tr', {}, ['Nº', 'Nome', 'CPF', 'Telefone', 'Região', 'Tipo'].map(t => el('th', {}, t)))), corpo)));
   desenhar();
   ajustarPar();
 }
@@ -561,7 +558,10 @@ function telaSenha() {
       ev.target.reset(); aviso('Senha alterada.');
     } }, el('h2', { className: 'centro' }, 'Alterar senha'),
       el('div', { className: 'bar mes acesso-novo' }, s1, s2, el('button', { className: 'p', type: 'submit' }, 'Alterar')),
-      el('p', { className: 'centro dica' }, 'A nova senha precisa ter no mínimo 8 caracteres.')));
+      el('p', { className: 'centro dica' }, 'A nova senha precisa ter no mínimo 8 caracteres.')),
+    el('div', { className: 'box centro' }, el('h2', {}, 'Manutenção'), el('div', { className: 'resumo' },
+      el('button', { type: 'button', onclick: ev => testarConexao(ev.target) }, 'Testar conexão'),
+      eu.papel === 'admin' ? el('button', { type: 'button', className: 'x', onclick: ev => restaurarBackup(ev.target) }, 'Restaurar backup') : '')));
 }
 entrar();
 </script>
