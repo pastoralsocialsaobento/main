@@ -299,6 +299,19 @@
 .pg-cadastro .bar.filtros>.par{grid-area:3/1/4/7}
 }
 
+/* lista: a página não rola; só o conteúdo da tabela (ou dos cartões), como nas entregas */
+@media (min-height:521px){
+.pg-cadastro body:has(.lista){display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
+.pg-cadastro body:has(.lista)>header{flex:none}
+.pg-cadastro body:has(.lista)>main{display:flex;flex-direction:column;flex:1;min-height:0;width:100%}
+.pg-cadastro main>.painel,.pg-cadastro main>.total{flex:none}
+.pg-cadastro main>.scroll.box.lista{flex:1;min-height:0;overflow:auto;margin-bottom:0;overscroll-behavior:contain}
+.pg-cadastro .lista-c thead th{position:sticky;top:0;z-index:1;background:#fff;box-shadow:inset 0 -1px #e5e8ee}
+}
+@media (min-height:521px) and (prefers-color-scheme:dark){
+.pg-cadastro .lista-c thead th{background:#1b2029;box-shadow:inset 0 -1px #333c4a}
+}
+
 /* ---------- ficha ---------- */
 .pg-cadastro .ficha{max-width:860px;margin:0 auto}
 .pg-cadastro .capa{background:linear-gradient(135deg,var(--c1),var(--c2));color:var(--sobre);border-radius:16px;padding:18px 22px;margin-bottom:14px;text-align:center}

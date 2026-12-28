@@ -79,6 +79,21 @@ async function tudo(montar) { // a API devolve no máximo 1000 linhas por vez
 const norm = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); // sem acentos, em minúsculas
 const pendente = c => !c || c.startsWith('PENDENTE-');
 const fmtCpf = c => pendente(c) ? '—' : c.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
+// CPF na ficha: XXX.XXX.XXX-XX. Texto que não é um CPF de 11 dígitos fica como está
+const SO_CPF = /^[\d.\-\s]*$/;
+const cpfMascarado = v => SO_CPF.test(v || '') && String(v || '').replace(/\D/g, '').length === 11 ? fmtCpf(v.replace(/\D/g, '')) : v || '';
+// põe os pontos e o traço enquanto se digita, sem tirar o cursor do lugar
+function mascararAoDigitar(campo) {
+  campo.addEventListener('input', () => {
+    const v = campo.value, d = v.replace(/\D/g, '');
+    if (!SO_CPF.test(v) || d.length > 11) return;
+    let antes = v.slice(0, campo.selectionStart).replace(/\D/g, '').length, pos = 0;
+    campo.value = d.replace(/^(\d{3})(\d)/, '$1.$2').replace(/^(\d{3})\.(\d{3})(\d)/, '$1.$2.$3').replace(/\.(\d{3})(\d)/, '.$1-$2');
+    while (antes && pos < campo.value.length) if (/\d/.test(campo.value[pos++])) antes--;
+    campo.setSelectionRange(pos, pos);
+  });
+  return campo;
+}
 function cpfValido(d) {
   if (!/^\d{11}$/.test(d) || /^(\d)\1+$/.test(d)) return false;
   return [9, 10].every(n => +d[n] === [...d.slice(0, n)].reduce((s, x, i) => s + x * (n + 1 - i), 0) * 10 % 11 % 10);
@@ -374,11 +389,12 @@ async function telaFicha(numero) {
     entrevista = entrevista || {};
   }
   const eD = {}, eE = {};
-  const cpf = el('input', { inputMode: 'numeric', value: pendente(b.cpf) ? '' : b.cpf });
+  const cpf = mascararAoDigitar(el('input', { inputMode: 'numeric', value: pendente(b.cpf) ? '' : cpfMascarado(b.cpf) }));
   const cpfAntes = cpf.value;
   const res = [1, 2].map(ordem => {
     const r = reservas.find(x => x.ordem === ordem) || {};
-    return { ordem, nome: el('input', { value: r.nome || '' }), cpf: el('input', { value: r.cpf || '' }), antes: [r.nome || '', r.cpf || ''] };
+    const doc = cpfMascarado(r.cpf);
+    return { ordem, nome: el('input', { value: r.nome || '' }), cpf: mascararAoDigitar(el('input', { value: doc, inputMode: 'numeric' })), antes: [r.nome || '', doc] };
   });
   const salvar = el('button', { className: 'p', type: 'submit' }, 'Salvar');
 
@@ -429,7 +445,7 @@ async function telaFicha(numero) {
         b.regiao ? seloRegiao(b.regiao) : '') : ''),
     b.alerta_mesa ? el('div', { className: 'aviso-mesa' }, el('b', {}, 'Alerta para a mesa'), b.alerta_mesa) : '',
     secao('👤 Identificação', grade(campos('nome'),
-      el('label', {}, 'CPF', cpf, pendente(b.cpf) && b.cpf_original ? 'Herdado da planilha: ' + b.cpf_original : ''),
+      el('label', {}, 'CPF', cpf, pendente(b.cpf) && b.cpf_original ? 'Herdado da planilha: ' + cpfMascarado(b.cpf_original) : ''),
       campos('telefone', 'tipo', 'status', 'classificacao', 'cid_2026'))),
     secao('🏠 Endereço', grade(campos('regiao', 'rua_principal', 'numero_referencia', 'viela', 'numero_casa', 'referencia'))),
     secao('🗓️ Visitação', grade(campos('data_visita', 'responsavel_visita'))),
