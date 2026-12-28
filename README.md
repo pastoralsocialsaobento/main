@@ -17,9 +17,15 @@ Três páginas (`index.html`, `carteirinhas.html` e `mesa.html`, com os estilos 
 
 ## Acesso
 
-O cadastro (`index.html`) e a mesa (`mesa.html`) usam o mesmo login; o cadastro é restrito a usuários autorizados. A carteirinha não exige login: quem informa um CPF cadastrado vê os dados daquela carteirinha. Para obter acesso, fale com um administrador da Pastoral.
+O cadastro (`index.html`) é restrito a usuários autorizados. A carteirinha não exige login: quem informa um CPF cadastrado vê os dados daquela carteirinha. Para obter acesso, fale com um administrador da Pastoral.
 
 Administradores precisam de verificação em duas etapas (Google Authenticator), configurada no primeiro acesso. É possível confiar no navegador por 1 dia; use essa opção somente em aparelho pessoal com bloqueio de tela.
+
+### Mesa de entregas
+
+A `mesa.html` não tem login. Um administrador gera, na aba **Mesa** do cadastro, um link (ou código QR) por voluntário. O link vale uma única vez, o acesso vence em poucas horas e pode ser encerrado a qualquer momento. As funções do banco estão em `supabase/mesa.sql`; rode o arquivo no SQL Editor do Supabase antes de publicar as páginas.
+
+Quem estiver com o aparelho ou receber um link antes do voluntário consegue usar o acesso. O nome no link é o informado pelo administrador, não uma identidade comprovada.
 
 ## Prevenções contra *enumeration*, *web scraping*, *data mining* e *data harvesting*:
 

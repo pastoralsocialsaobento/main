@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://cdn.jsdelivr.net 'unsafe-inline'; style-src 'self'; img-src 'self' data:; connect-src https://azwmvhvrecevndtyoolv.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'self'; img-src 'self' data:; connect-src https://azwmvhvrecevndtyoolv.supabase.co; base-uri 'none'; form-action 'none'">
 <title>Mesa de Entregas - Pastoral Social</title>
 <link rel="stylesheet" href="estilos.css">
 </head>
@@ -16,37 +16,15 @@
 </main>
 <dialog id="confirma" aria-labelledby="pergunta"></dialog>
 <div id="msg" hidden role="status"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
 <script>
 'use strict';
-// Página da mesa: consulta, edição das reservas e registro da cesta do mês.
-// Atenção: estes limites valem só para a tela; quem protege os dados são o login e as regras (RLS) do banco.
+// Página da mesa, sem login: o acesso vem de um link gerado por um administrador no index.html.
+// O link vale uma vez e é trocado por um código de sessão. Todas as regras são conferidas no banco (supabase/mesa.sql).
 const URL_BANCO = 'https://azwmvhvrecevndtyoolv.supabase.co';
 const CHAVE = 'sb_publishable_sz9al2d4FiH0eV_a5hw7DA_AQhHt-29';
 const app = document.getElementById('app'), msg = document.getElementById('msg'), confirma = document.getElementById('confirma');
-if (!window.supabase) { app.textContent = 'Não foi possível carregar a página. Verifique a internet e recarregue.'; throw new Error('sem biblioteca'); }
-// ---------- sessão (igual ao index.html) ----------
-// Sessão: fica só na aba, a não ser que o admin confie no navegador (1 dia)
-const CONFIA = 'confiar_ate', PRAZO = 24 * 60 * 60 * 1000;
-const confiado = () => Date.now() < Number(localStorage.getItem(CONFIA));
-const vencido = () => localStorage.getItem(CONFIA) !== null && !confiado();
-const armazem = {
-  getItem: k => localStorage.getItem(k) ?? sessionStorage.getItem(k),
-  setItem: (k, v) => {
-    if (localStorage.getItem(CONFIA) !== null) { localStorage.setItem(k, v); sessionStorage.removeItem(k); }
-    else sessionStorage.setItem(k, v);
-  },
-  removeItem: k => {
-    localStorage.removeItem(k); sessionStorage.removeItem(k);
-    if (k.endsWith('-auth-token')) localStorage.removeItem(CONFIA);
-  }
-};
-function confiarNavegador() {
-  localStorage.setItem(CONFIA, String(Date.now() + PRAZO));
-  for (const k of Object.keys(sessionStorage).filter(k => k.startsWith('sb-'))) armazem.setItem(k, sessionStorage.getItem(k));
-}
-const sb = supabase.createClient(URL_BANCO, CHAVE, { auth: { storage: armazem } });
-let eu = null, lista = [], pedido = 0, editando = false;
+const GUARDA = 'mesa_sessao';
+let sessao = null, pedido = 0, editando = false;
 
 // ---------- utilidades ----------
 function el(tag, props = {}, ...filhos) {
@@ -87,16 +65,19 @@ function aviso(texto, erro) {
 }
 function falha(e) {
   console.error(e);
-  aviso(e.code === '42501' ? 'Seu usuário não tem permissão para essa ação.' : e.message || String(e), true);
+  if (e.message === 'sessao_invalida') return encerrada('Seu acesso terminou. Peça um novo link a um administrador.');
+  aviso(e.message || String(e), true);
 }
-async function ok(consulta) { const { data, error } = await consulta; if (error) throw error; return data; }
-async function tudo(montar) { // a API devolve no máximo 1000 linhas por vez
-  let r = [];
-  for (let i = 0; ; i += 1000) {
-    const parte = await ok(montar().range(i, i + 999));
-    r = r.concat(parte); if (parte.length < 1000) return r;
-  }
+// as operações são funções do banco; o código vai no corpo do pedido, nunca no endereço
+async function rpc(nome, args) {
+  const r = await fetch(URL_BANCO + '/rest/v1/rpc/' + nome, { method: 'POST', cache: 'no-store',
+    headers: { apikey: CHAVE, 'Content-Type': 'application/json' }, body: JSON.stringify(args) });
+  const texto = await r.text(), dados = texto ? JSON.parse(texto) : null;
+  if (!r.ok) throw new Error(dados?.message || 'Não foi possível consultar. Tente novamente.');
+  return dados;
 }
+const chamar = (nome, args = {}) => rpc(nome, { p_sessao: sessao?.sessao, ...args });
+
 const MESES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
 const nomeMes = m => MESES[+m.slice(5, 7) - 1] + '/' + m.slice(2, 4);
 const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`;
@@ -109,111 +90,61 @@ document.addEventListener('click', e => {
   if (botao.form.reportValidity()) botao.form.dispatchEvent(new Event('submit', { cancelable: true }));
 });
 
-// ---------- login e verificação em duas etapas ----------
-function telaLogin() {
-  eu = null; lista = []; pedido++; editando = false; confirma.close(); document.body.className = '';
-  const email = el('input', { type: 'email', required: true, autocomplete: 'username' });
-  const senha = el('input', { type: 'password', required: true, autocomplete: 'current-password' });
-  const botao = el('button', { type: 'submit' }, 'Entrar');
-  app.replaceChildren(el('form', { className: 'card', onsubmit: async ev => {
-    ev.preventDefault(); botao.disabled = true; botao.textContent = 'Entrando…';
+// ---------- entrada ----------
+function encerrada(texto) {
+  localStorage.removeItem(GUARDA);
+  sessao = null; pedido++; editando = false; confirma.close(); document.body.className = '';
+  app.replaceChildren(el('div', { className: 'card' }, el('p', {}, texto || 'Para usar a mesa, abra o link enviado por um administrador.')));
+}
+// o link só é gasto quando a pessoa toca em Entrar (pré-visualizações de mensagens não o consomem)
+function convite(link) {
+  const botao = el('button', { type: 'button' }, 'Entrar na mesa');
+  botao.onclick = async () => {
+    botao.disabled = true;
     try {
-      const { error } = await sb.auth.signInWithPassword({ email: email.value.trim(), password: senha.value });
-      if (error) throw error;
-      await entrar();
-    } catch (e) {
-      aviso(e.message === 'Invalid login credentials' ? 'E-mail ou senha incorretos.'
-        : 'Não foi possível entrar: ' + e.message, true);
-    } finally { botao.disabled = false; botao.textContent = 'Entrar'; }
-  } }, el('label', {}, 'E-mail', email), el('label', {}, 'Senha', senha), botao));
+      const s = await rpc('mesa_entrar', { p_link: link });
+      if (!s) return encerrada('Este link já foi usado ou venceu. Peça um novo a um administrador.');
+      sessao = s; localStorage.setItem(GUARDA, JSON.stringify(s));
+      telaMesa();
+    } catch (e) { botao.disabled = false; falha(e); }
+  };
+  app.replaceChildren(el('div', { className: 'card' },
+    el('p', {}, 'Este link funciona uma única vez, neste aparelho. Não o repasse.'), botao));
 }
-// ---------- verificação em duas etapas (admins) ----------
-async function tela2fa() {
-  const { data: fatores, error } = await sb.auth.mfa.listFactors();
-  if (error) throw error;
-  let id = fatores.totp[0]?.id;
-  const passos = [];
-  if (!id) {
-    // descarta cadastros começados e não concluídos
-    for (const f of fatores.all.filter(f => f.status !== 'verified')) await sb.auth.mfa.unenroll({ factorId: f.id });
-    const { data, error: erro } = await sb.auth.mfa.enroll({ factorType: 'totp', issuer: 'Pastoral Social', friendlyName: 'Authenticator' });
-    if (erro) throw erro;
-    id = data.id;
-    passos.push(el('p', {}, 'No Google Authenticator, toque em + e leia o código QR:'),
-      el('img', { className: 'qr', src: data.totp.qr_code, alt: 'Código QR', width: 200, height: 200 }),
-      el('p', { className: 'chave' }, 'No próprio celular? Digite esta chave no aplicativo: ' + data.totp.secret));
+function entrar() {
+  const link = location.hash.slice(1);
+  if (link) {
+    history.replaceState(null, '', location.pathname); // tira o código da barra de endereço
+    return convite(link);
   }
-  const codigo = el('input', { required: true, inputMode: 'numeric', autocomplete: 'one-time-code', pattern: '[0-9]{6}', maxLength: 6 });
-  const botao = el('button', { type: 'submit' }, 'Confirmar');
-  const confiar = el('input', { type: 'checkbox' });
-  app.replaceChildren(el('form', { className: 'card', onsubmit: async ev => {
-    ev.preventDefault(); botao.disabled = true;
-    const { error: erro } = await sb.auth.mfa.challengeAndVerify({ factorId: id, code: codigo.value.trim() });
-    botao.disabled = false;
-    if (erro) return aviso('Código não aceito. Tente o próximo código do aplicativo.', true);
-    if (confiar.checked) confiarNavegador();
-    await entrar();
-  } }, ...passos, el('label', {}, 'Código de 6 dígitos', codigo), el('label', { className: 'c' }, confiar, 'Confiar neste navegador por 1 dia'), botao,
-    el('button', { type: 'button', className: 'secundario', onclick: async () => { await sb.auth.signOut(); telaLogin(); } }, 'Cancelar')));
+  try { sessao = JSON.parse(localStorage.getItem(GUARDA)); } catch { sessao = null; }
+  if (sessao && new Date(sessao.expira) > new Date()) telaMesa(); else encerrada();
 }
-async function entrar() {
-  try {
-    if (vencido()) await sb.auth.signOut({ scope: 'local' });
-    const { data: { session } } = await sb.auth.getSession();
-    if (!session) return telaLogin();
-    eu = await ok(sb.from('perfis').select('*').eq('id', session.user.id).maybeSingle());
-    if (!eu || !eu.ativo) { await sb.auth.signOut(); telaLogin(); return aviso('Usuário ainda não liberado. Peça a um administrador.', true); }
-    if (eu.papel === 'admin') {
-      const { data, error } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
-      if (error) throw error;
-      if (data.currentLevel !== 'aal2') return await tela2fa();
-    }
-    await telaMesa();
-  } catch (e) { falha(e); telaLogin(); }
-}
-// encerra a sessão confiada quando o prazo acaba, mesmo com a página aberta
-setInterval(() => { if (eu && vencido()) entrar(); }, 60000);
+window.addEventListener('hashchange', entrar);
+setInterval(() => { if (sessao && new Date(sessao.expira) <= new Date()) encerrada('Seu acesso venceu. Peça um novo link a um administrador.'); }, 30000);
 window.addEventListener('beforeunload', e => { if (editando) e.preventDefault(); });
 const podeSair = () => !editando || confirm('Há alterações nas reservas não salvas. Deseja descartá-las?');
 
 // ---------- busca ----------
-async function carregar() {
-  const [pessoas, reservas] = await Promise.all([
-    tudo(() => sb.from('beneficiarios').select('numero,nome,cpf').order('numero')),
-    tudo(() => sb.from('reservas').select('beneficiario_cpf,ordem,nome,cpf').order('beneficiario_cpf').order('ordem'))]);
-  for (const b of pessoas) b.reservas = reservas.filter(r => r.beneficiario_cpf === b.cpf);
-  lista = pessoas;
-}
-// até 6 algarismos: número do registro (exato); mais que isso: CPF do beneficiário ou da reserva
-function procurar(q) {
-  q = q.trim();
-  if (!q) return [];
-  if (soNumero(q)) {
-    const d = q.replace(/\D/g, '');
-    if (d.length <= 6) return lista.filter(b => String(b.numero) === d);
-    return lista.filter(b => [b.cpf, ...b.reservas.map(r => r.cpf)].some(c => String(c || '').replace(/\D/g, '').includes(d)));
-  }
-  return lista.filter(b => [b.nome, ...b.reservas.map(r => r.nome)].some(n => norm(n).includes(norm(q))));
-}
-
-async function telaMesa() {
-  await carregar();
+function telaMesa() {
   editando = false; document.body.className = '';
   const total = el('p', { className: 'total' }), saida = el('div');
   let q = '';
-  const itens = achados => achados.slice(0, 30).map(b => {
-    const reserva = !soNumero(q) && b.reservas.find(r => norm(r.nome).includes(norm(q.trim())));
-    return el('button', { type: 'button', className: 'item', onclick: () => abrir(b.numero, q, saida) },
-      el('strong', {}, destacar(b.nome, q)), el('span', {}, `Nº ${b.numero}`, reserva ? [' · Reserva: ', destacar(reserva.nome, q)] : ''));
-  });
-  const buscar = () => {
-    pedido++;
-    const achados = procurar(q);
-    total.textContent = !q.trim() ? '' : achados.length === 1 ? '1 registro encontrado'
-      : achados.length > 30 ? `${achados.length} registros encontrados. Mostrando 30; digite mais para filtrar.`
-      : `${achados.length || 'Nenhum'} registro${achados.length ? 's encontrados' : ' encontrado'}`;
-    if (achados.length === 1) abrir(achados[0].numero, q, saida);
-    else saida.replaceChildren(...itens(achados));
+  const itens = achados => achados.map(b => el('button', { type: 'button', className: 'item', onclick: () => abrir(b.numero, q, saida) },
+    el('strong', {}, destacar(b.nome, q)), el('span', {}, `Nº ${b.numero}`, b.reserva ? [' · Reserva: ', destacar(b.reserva, q)] : '')));
+  const buscar = async () => {
+    const meu = ++pedido;
+    if (!q.trim()) { total.textContent = ''; return; }
+    if (!soNumero(q) && q.trim().length < 3) { total.textContent = 'Digite pelo menos 3 letras.'; return; }
+    try {
+      const r = await chamar('mesa_buscar', { p_q: q });
+      if (meu !== pedido) return;
+      total.textContent = r.total === 1 ? '1 registro encontrado'
+        : r.total > 30 ? `${r.total} registros encontrados. Mostrando 30; digite mais para filtrar.`
+        : `${r.total || 'Nenhum'} registro${r.total ? 's encontrados' : ' encontrado'}`;
+      if (r.total === 1) abrir(r.itens[0].numero, q, saida);
+      else saida.replaceChildren(...itens(r.itens));
+    } catch (e) { if (meu === pedido) falha(e); }
   };
   let anterior = '', espera;
   const campo = el('input', { type: 'search', placeholder: '🔍 Número, CPF, nome ou reserva', 'aria-label': 'Buscar', autocomplete: 'off',
@@ -221,11 +152,14 @@ async function telaMesa() {
       if (!podeSair()) { e.target.value = anterior; return; }
       editando = false; anterior = q = e.target.value;
       document.body.className = '';
-      pedido++; saida.replaceChildren(); clearTimeout(espera); espera = setTimeout(buscar, 300);
+      pedido++; saida.replaceChildren(); total.textContent = ''; clearTimeout(espera); espera = setTimeout(buscar, 300);
     } });
   app.replaceChildren(
-    el('div', { className: 'usuario' }, el('span', {}, eu.email || ''),
-      el('button', { type: 'button', className: 'sair', onclick: async () => { if (!podeSair()) return; editando = false; await sb.auth.signOut(); telaLogin(); } }, 'Sair')),
+    el('div', { className: 'usuario' }, el('span', {}, sessao.nome),
+      el('button', { type: 'button', className: 'sair', onclick: async () => {
+        if (!confirm('Sair encerra este acesso. Para voltar, será preciso um novo link. Sair?')) return;
+        try { await chamar('mesa_sair'); encerrada('Acesso encerrado.'); } catch (e) { falha(e); }
+      } }, 'Sair')),
     campo, total, saida);
 }
 
@@ -237,11 +171,9 @@ async function abrir(numero, q, saida) {
   const meu = ++pedido;
   saida.replaceChildren(el('p', {}, 'Carregando…'));
   try {
-    const b = await ok(sb.from('beneficiarios').select('numero,nome,cpf,tipo,status,cid_2026,alerta_mesa').eq('numero', numero).single());
-    const de = t => sb.from(t).select('*').eq('beneficiario_cpf', b.cpf);
-    const [reservas, entregas] = await Promise.all([ok(de('reservas')), ok(de('entregas'))]);
+    const f = await chamar('mesa_ficha', { p_numero: String(numero) });
     if (meu !== pedido) return; // já há outra busca em andamento
-    mostrar(b, reservas, entregas, q, saida);
+    mostrar(f.beneficiario, f.reservas, f.entregas, q, saida);
   } catch (e) {
     if (meu !== pedido) return;
     saida.replaceChildren(el('p', {}, 'Não foi possível carregar.')); falha(e);
@@ -251,7 +183,7 @@ async function abrir(numero, q, saida) {
 function mostrar(b, reservas, entregas, q, saida) {
   // mesmas cores da carteirinha conforme o tipo ('Vulnerável' vira a classe 'vulneravel')
   document.body.className = norm(b.tipo).trim();
-  const feitos = new Set(entregas.map(e => e.mes));
+  const feitos = new Set(entregas);
   // 12 meses; começa em mar/2026 e depois acompanha o mês corrente
   const hoje = new Date(), inicio = new Date(Math.max(new Date(2026, 2, 1), new Date(hoje.getFullYear(), hoje.getMonth() - 10, 1)));
   const meses = Array.from({ length: 12 }, (_, i) => iso(new Date(inicio.getFullYear(), inicio.getMonth() + i, 1)))
@@ -280,14 +212,11 @@ function mostrar(b, reservas, entregas, q, saida) {
     blocoReservas.replaceChildren(el('form', { className: 'edicao', oninput: () => editando = true, onsubmit: async ev => {
       ev.preventDefault(); salvar.disabled = true;
       try {
-        for (const c of campos) {
-          const v = [c.nome.value.trim(), c.cpf.value.trim()];
-          if (v[0] === c.antes[0] && v[1] === c.antes[1]) continue;
-          if (!v[0] && !v[1]) await ok(sb.from('reservas').delete().eq('beneficiario_cpf', b.cpf).eq('ordem', c.ordem));
-          else await ok(sb.from('reservas').upsert({ beneficiario_cpf: b.cpf, ordem: c.ordem, nome: v[0] || null, cpf: v[1] || null }));
-        }
+        const mudou = campos.map(c => ({ ordem: c.ordem, nome: c.nome.value.trim(), cpf: c.cpf.value.trim(), antes: c.antes }))
+          .filter(c => c.nome !== c.antes[0] || c.cpf !== c.antes[1]).map(({ antes, ...c }) => c);
+        if (mudou.length) await chamar('mesa_salvar_reservas', { p_numero: String(b.numero), p_reservas: mudou });
         editando = false;
-        await carregar(); await abrir(b.numero, q, saida); aviso('Reservas salvas.');
+        await abrir(b.numero, q, saida); aviso('Reservas salvas.');
       } catch (e) { salvar.disabled = false; falha(e); }
     } }, campos.map(c => [el('label', {}, 'Reserva ' + c.ordem, c.nome), el('label', {}, 'CPF da reserva ' + c.ordem, c.cpf)]), salvar,
       el('button', { type: 'button', className: 'secundario', onclick: verReservas }, 'Cancelar')));
@@ -312,11 +241,9 @@ function confirmar(b, mes, q, saida) {
   sim.onclick = async () => {
     sim.disabled = true;
     try {
-      // só inclui: a mesa nunca altera nem apaga uma entrega já registrada
-      const { error } = await sb.from('entregas').insert({ beneficiario_cpf: b.cpf, mes, situacao: 'OK' });
-      if (error && error.code !== '23505') throw error;
+      const r = await chamar('mesa_entregar', { p_numero: String(b.numero), p_mes: mes });
       confirma.close(); await abrir(b.numero, q, saida);
-      aviso(error ? `A cesta de ${nomeMes(mes)} já estava registrada.` : `Cesta de ${nomeMes(mes)} entregue.`, !!error);
+      aviso(r === 'ja' ? `A cesta de ${nomeMes(mes)} já estava registrada.` : `Cesta de ${nomeMes(mes)} entregue.`, r === 'ja');
     } catch (e) { sim.disabled = false; falha(e); }
   };
   confirma.replaceChildren(el('h2', { id: 'pergunta' }, `Entregar Cesta ${nomeMes(mes)}?`),

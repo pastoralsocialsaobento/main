@@ -13,6 +13,7 @@
 <main id="app"></main>
 <div id="msg" hidden role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js" integrity="sha384-8iyj9fdzaHyaEbnrpV+/XO7DfQDpyCLUCXjvf8ZUSCdo2V6Tl2aFEkgp+PKsaN+p" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" integrity="sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k" crossorigin="anonymous"></script>
 <script>
 'use strict';
 // A chave publicável pode ficar no HTML: quem protege os dados são o login e as regras (RLS) do banco.
@@ -167,7 +168,7 @@ function menu() {
   const b = (id, t) => el('button', { className: tela === id ? 'on' : '', onclick: () => ir(id) }, t);
   top_.replaceChildren(el('div', { className: 'titulo' }, el('img', { src: 'thumbs/paroquia.jpg', alt: 'Logo da paróquia' }), el('div', {}, el('h1', {}, TITULO),
       el('div', { className: 'boasvindas' }, 'Bem-vindo ', el('strong', {}, eu.email || '')))), el('div', { className: 'navegacao' }, el('nav', { className: 'abas' }, b('lista', 'Cadastros'), b('entregas', 'Entregas do mês'),
-    b('senha', 'Meu Acesso')),
+    eu.papel === 'admin' ? b('mesa', 'Mesa') : '', b('senha', 'Meu Acesso')),
     el('button', { className: 'sair', onclick: async () => { if (!podeSair()) return; await sb.auth.signOut(); telaLogin(); } }, 'Sair')));
   top_.hidden = false;
   ajustarTopo();
@@ -187,7 +188,7 @@ async function ir(destino, arg) {
   if (!podeSair()) return;
   sujo = false; tela = destino; menu(); app.replaceChildren(el('p', {}, 'Carregando…'));
   try {
-    await ({ lista: telaLista, ficha: telaFicha, entregas: telaEntregas, senha: telaSenha })[destino](arg);
+    await ({ lista: telaLista, ficha: telaFicha, entregas: telaEntregas, senha: telaSenha, mesa: telaMesa })[destino](arg);
   } catch (e) { app.replaceChildren(el('p', {}, 'Não foi possível carregar.')); falha(e); }
 }
 const carregarLista = async () => {
@@ -441,6 +442,61 @@ async function telaEntregas() {
       el('thead', {}, el('tr', {}, ['Entregue', 'Nº', 'Nome', 'CPF', 'Alerta de mesa'].map(t => el('th', {}, t)))), corpo)));
   contar(); desenhar();
 }
+
+// ---------- mesa: links temporários (somente admin; o banco confere) ----------
+async function telaMesa() {
+  const nome = el('input', { type: 'text', required: true, maxLength: 60, placeholder: 'Nome do voluntário', 'aria-label': 'Nome do voluntário' });
+  const horas = el('select', { 'aria-label': 'Validade do acesso' }, [2, 4, 8, 12, 24].map(h => el('option', { value: h }, 'Válido por ' + h + ' horas')));
+  horas.value = '8';
+  const gerar = el('button', { className: 'p', type: 'submit' }, 'Gerar link');
+  const novo = el('div'), ativos = el('div');
+  const hora = t => new Date(t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  const encerrar = async (id, pergunta) => {
+    if (!confirm(pergunta)) return;
+    try { await ok(sb.rpc('mesa_encerrar', { p_id: id })); novo.replaceChildren(); await listar(); aviso('Acesso encerrado.'); } catch (e) { falha(e); }
+  };
+  const listar = async () => {
+    const sessoes = await ok(sb.rpc('mesa_listar'));
+    ativos.replaceChildren(
+      el('h2', { className: 'centro' }, 'Acessos ativos'),
+      el('div', { className: 'resumo' }, el('span', {}, sessoes.length + ' acesso(s)'),
+        el('button', { type: 'button', onclick: () => listar().catch(falha) }, 'Atualizar'),
+        sessoes.length ? el('button', { type: 'button', className: 'x', onclick: () => encerrar(null, 'Encerrar TODOS os acessos da mesa?') }, 'Encerrar todos') : ''),
+      sessoes.length ? el('div', { className: 'scroll box' }, el('table', { className: 'cartoes acessos-c' },
+        el('thead', {}, el('tr', {}, ['Voluntário', 'Situação', 'Válido até', ''].map(t => el('th', {}, t)))),
+        el('tbody', {}, sessoes.map(s => el('tr', {},
+          el('td', {}, s.nome),
+          el('td', {}, el('span', { className: s.usado ? 'tag uso' : 'tag' }, s.usado ? 'em uso' : 'ainda não aberto')),
+          el('td', {}, hora(s.expira)),
+          el('td', {}, el('button', { type: 'button', className: 'encerrar', onclick: () => encerrar(s.id, `Encerrar o acesso de ${s.nome}?`) }, 'Encerrar')))))))
+        : '');
+  };
+  const mostrarLink = (link, quem) => {
+    const qr = qrcode(0, 'M'); qr.addData(link); qr.make();
+    const campo = el('input', { readOnly: true, value: link, 'aria-label': 'Link de acesso' });
+    const copiar = el('button', { type: 'button', title: 'Copiar link', 'aria-label': 'Copiar link', onclick: async () => {
+      try { await navigator.clipboard.writeText(link); aviso('Link copiado.'); } catch { campo.select(); aviso('Selecione e copie o link.', true); }
+    } }, el('img', { src: ICONE_COPIAR, alt: '', width: 20, height: 20 }));
+    novo.replaceChildren(el('div', { className: 'box convite' }, el('h2', {}, 'Link de ' + quem),
+      el('p', {}, 'Mostre o código só para essa pessoa. Ele funciona uma vez e não será exibido de novo.'),
+      el('img', { src: qr.createDataURL(6, 12), alt: 'Código QR do link de acesso' }),
+      el('div', { className: 'link' }, copiar, campo)));
+  };
+  await listar();
+  app.replaceChildren(el('form', { className: 'box', onsubmit: async ev => {
+    ev.preventDefault(); gerar.disabled = true;
+    try {
+      const quem = nome.value.trim();
+      const codigo = await ok(sb.rpc('mesa_criar', { p_nome: quem, p_horas: Number(horas.value) }));
+      // o GitHub Pages atende mesa.html também pelo endereço sem a extensão
+      mostrarLink(new URL('mesa', location.href).href + '#' + codigo, quem);
+      nome.value = ''; await listar();
+    } catch (e) { falha(e); }
+    finally { gerar.disabled = false; }
+  } }, el('h2', { className: 'centro' }, 'Novo acesso para a mesa'), el('div', { className: 'bar mes acesso-novo' }, nome, horas, gerar)), novo, ativos);
+}
+// ícone de "copiar" (duas folhas)
+const ICONE_COPIAR = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#6b7789" stroke-width="2" stroke-linejoin="round"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>');
 
 // ---------- meu acesso ----------
 function telaSenha() {
