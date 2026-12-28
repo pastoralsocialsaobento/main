@@ -13,7 +13,7 @@ Estrutura do banco do Cadastro da Pastoral Social: tabelas, funções e regras d
 | 4 | `04_historico.sql` | histórico de alterações |
 | 5 | `05_carteirinha.sql` | consulta pública por CPF |
 | 6 | `06_manter_ativo.sql` | chamada contra a pausa por inatividade |
-| 7 | `mesa.sql` | mesa de entregas por link temporário |
+| 7 | `07_mesa.sql` | mesa de entregas por link temporário |
 
 A ordem importa: cada arquivo pode depender dos anteriores.
 
