@@ -11,6 +11,7 @@ Sistema de cadastro da Pastoral Social da Paróquia São Bento do Morumbi. **Em 
 - Histórico de alterações, consultado pelo painel do Supabase
 - Restauração do backup pelo cadastro (somente administradores)
 - Carteirinha do beneficiário (`carteirinhas.html`): consulta somente leitura pelo CPF, com situação do laudo (sem exibir o CID) e CPF das reservas mascarado
+- Carteirinha por link fixo (`carteirinha.html`): abre direto pelo QR code de cada beneficiário, sem digitar CPF
 - Mesa de entregas (`mesa.html`): busca por número, CPF, nome ou reserva; edita somente as reservas e registra a cesta do mês, que é bloqueada para cadastro inativo ou com alerta
 - Layout adaptado para celular e modo claro/escuro automático
 
@@ -32,7 +33,7 @@ Quem estiver com o aparelho ou receber um link antes do voluntário consegue usa
 
 ## Banco de dados
 
-A estrutura do banco está na pasta [`supabase/`](supabase/), em arquivos numerados de `01` a `07`, sem dados. Em um projeto novo, rode-os em ordem no SQL Editor do Supabase antes de publicar as páginas. O [README da pasta](supabase/README.md) detalha tabelas, acessos, backup e configurações do painel.
+A estrutura do banco está na pasta [`supabase/`](supabase/), em arquivos numerados de `01` a `08`, sem dados. Em um projeto novo, rode-os em ordem no SQL Editor do Supabase antes de publicar as páginas. O [README da pasta](supabase/README.md) detalha tabelas, acessos, backup e configurações do painel.
 
 O backup fica no mesmo projeto e não se atualiza sozinho: restaurá-lo desfaz o que foi alterado depois da data da cópia.
 

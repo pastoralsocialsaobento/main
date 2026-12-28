@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR" class="pg-carteirinha">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; script-src 'unsafe-inline'; style-src 'self'; connect-src https://azwmvhvrecevndtyoolv.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Carteirinha - Pastoral Social</title>
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<main>
+<header><img src="thumbs/paroquia.jpg" alt="Paróquia São Bento do Morumbi" width="104" height="104"><div><h1>📋 Pastoral Social</h1><p>Carteirinha · Jardim Colombo</p></div></header>
+<p id="erro" class="card" role="alert">Carregando…</p>
+<div id="dados" hidden></div>
+</main>
+<script>
+const URL_BANCO = 'https://azwmvhvrecevndtyoolv.supabase.co', CHAVE = 'sb_publishable_sz9al2d4FiH0eV_a5hw7DA_AQhHt-29';
+const $ = id => document.getElementById(id);
+const el = (tag, cls, ...filhos) => { const n = document.createElement(tag); if (cls) n.className = cls; n.append(...filhos); return n; };
+const linha = (rotulo, valor) => el('div', 'linha', el('b', '', rotulo), el('div', '', valor || '—'));
+const MESES = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+
+function mostrar(d) {
+  // 'Vulnerável' vira a classe 'vulneravel'
+  document.body.className = (d.tipo || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+  const reservas = [1, 2].flatMap(n => {
+    const r = d.reservas.find(x => x.ordem === n) || {};
+    return [linha('Reserva ' + n, r.nome), linha('CPF res. ' + n, r.cpf)];
+  });
+  const meses = d.entregas.map(m => el('span', '', '✓ ' + MESES[+m.slice(5, 7) - 1] + '/' + m.slice(2, 4)));
+  $('dados').replaceChildren(el('div', 'card',
+    el('h2', '', d.nome || ''), el('div', 'sub', `Nº ${d.numero} · CPF ${d.cpf || '—'}`),
+    linha('Tipo', d.tipo && el('span', 'selo tipo', d.tipo)),
+    linha('Status', d.status && el('span', 'selo', d.status)),
+    linha('Laudo', d.laudo ? el('span', 'selo ' + d.laudo, d.laudo === 'ok' ? 'Laudo OK' : 'Laudo pendente') : ' '),
+    ...reservas,
+    el('h3', '', '📦 Histórico de entregas'),
+    meses.length ? el('div', 'meses', ...meses) : el('p', '', 'Nenhuma entrega nos últimos 12 meses.')));
+  $('erro').hidden = true; $('dados').hidden = false;
+}
+
+// o código vem depois do # e não é enviado ao servidor do site, só à consulta no banco
+async function abrir() {
+  const codigo = location.hash.slice(1).toLowerCase(), erro = $('erro');
+  document.body.className = '';
+  $('dados').replaceChildren(); $('dados').hidden = true; erro.hidden = false;
+  if (!/^[0-9a-f]{20}$/.test(codigo)) return erro.textContent = 'Link inválido. Leia novamente o QR code da sua carteirinha.';
+  erro.textContent = 'Carregando…';
+  try {
+    const resp = await fetch(URL_BANCO + '/rest/v1/rpc/carteirinha_por_codigo', { method: 'POST', cache: 'no-store',
+      headers: { apikey: CHAVE, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_codigo: codigo }) });
+    if (!resp.ok) throw new Error();
+    const d = await resp.json();
+    if (!d) erro.textContent = 'Carteirinha não encontrada. Procure a Pastoral.';
+    else mostrar(d);
+  } catch { erro.textContent = 'Não foi possível consultar. Verifique a internet e tente novamente.'; }
+}
+window.addEventListener('hashchange', abrir);
+abrir();
+</script>
+</body>
+</html>

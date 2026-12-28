@@ -14,6 +14,7 @@ Estrutura do banco do Cadastro da Pastoral Social: tabelas, funções e regras d
 | 5 | `05_carteirinha.sql` | consulta pública por CPF |
 | 6 | `06_manter_ativo.sql` | chamada contra a pausa por inatividade |
 | 7 | `07_mesa.sql` | mesa de entregas por link temporário |
+| 8 | `08_carteirinha_link.sql` | carteirinha por link fixo, para QR code |
 
 A ordem importa: cada arquivo pode depender dos anteriores.
 
@@ -50,7 +51,7 @@ e o alerta "Atualizar CPF", retirado quando um CPF real é informado.
 
 - **Administrador:** precisa de perfil ativo, papel `admin` e verificação em duas etapas.
 - **Papel `usuario`:** existe, mas hoje não acessa os dados do cadastro.
-- **Sem login:** não lê tabelas. Só chama `carteirinha`, `manter_ativo` e as funções da mesa
+- **Sem login:** não lê tabelas. Só chama `carteirinha`, `carteirinha_por_codigo`, `manter_ativo` e as funções da mesa
   (`mesa_entrar`, `mesa_sair`, `mesa_buscar`, `mesa_ficha`, `mesa_salvar_reservas`, `mesa_entregar`).
   As da mesa, exceto `mesa_entrar` e `mesa_sair`, exigem um código de sessão válido.
 
