@@ -304,7 +304,7 @@ async function telaLista() {
       el('td', { className: 'pessoa' }, identificacao(b, filtro.q), el('div', { className: 'so-cel' }, reservaAchada(b, filtro.q) || ''), alertaNome(b)),
       el('td', { className: 'tipo' }, seloTipo(b.tipo)),
       el('td', { className: 'cpf so-cel' }, destacar(fmtCpf(b.cpf), filtro.q)), el('td', { className: 'regiao' }, seloRegiao(b.regiao)),
-      el('td', { className: 'tel' }, destacar(b.telefone, filtro.q)),
+      el('td', { className: 'tel' }, el('div', {}, destacar(b.telefone, filtro.q))),
       celulaReserva(b, 1, filtro.q), celulaReserva(b, 2, filtro.q))));
   };
   const sel = (campo, rotulo) => el('select', { onchange: e => { filtro[campo] = e.target.value; desenhar(); } },
