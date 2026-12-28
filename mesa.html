@@ -19,7 +19,7 @@
 <script>
 'use strict';
 // Página da mesa, sem login: o acesso vem de um link gerado por um administrador no index.html.
-// O link vale uma vez e é trocado por um código de sessão. Todas as regras são conferidas por funções do banco (mesa_*), no Supabase.
+// O link vale uma vez e é trocado por um código de sessão. Todas as regras são conferidas no banco (supabase/mesa.sql).
 const URL_BANCO = 'https://azwmvhvrecevndtyoolv.supabase.co';
 const CHAVE = 'sb_publishable_sz9al2d4FiH0eV_a5hw7DA_AQhHt-29';
 const app = document.getElementById('app'), msg = document.getElementById('msg'), confirma = document.getElementById('confirma');
