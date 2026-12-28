@@ -29,6 +29,12 @@ create table if not exists antes_restauracao.entregas (like public.entregas);
 alter table backup.entregas enable row level security;
 alter table antes_restauracao.entregas enable row level security;
 
+-- colunas removidas: as cópias precisam ter as mesmas colunas, na mesma ordem
+alter table backup.beneficiarios
+  drop column if exists motivo_alteracao, drop column if exists inicio, drop column if exists termino;
+alter table antes_restauracao.beneficiarios
+  drop column if exists motivo_alteracao, drop column if exists inicio, drop column if exists termino;
+
 create table if not exists backup.info (
   criado_em timestamp with time zone not null
 );
@@ -55,6 +61,8 @@ CREATE OR REPLACE FUNCTION public.restaurar_backup()
 AS $function$ declare t text; n integer; begin
   if not private.admin() then raise exception 'Somente administradores' using errcode = '42501'; end if;
   if not exists (select 1 from backup.beneficiarios) then raise exception 'O backup está vazio'; end if;
+  -- restaurar não conta como alteração: preserva ultima_alteracao e alterado_por
+  perform set_config('app.restaurando', '1', true);
   lock table public.beneficiarios, public.reservas, public.entrevistas, public.entregas in exclusive mode;
   -- guarda o estado atual, para poder desfazer a restauração
   foreach t in array array['beneficiarios','reservas','entrevistas','entregas'] loop

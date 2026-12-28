@@ -23,13 +23,10 @@ create table if not exists public.beneficiarios (
   numero_casa text,
   referencia text,
   telefone text,
-  inicio date,
-  termino date,
   alerta_mesa text,
   observacoes_internas text,
   ultima_alteracao text,
   alterado_por text,
-  motivo_alteracao text,
   nota_planilha text,
   constraint beneficiarios_pkey PRIMARY KEY (cpf),
   constraint beneficiarios_numero_key UNIQUE (numero),
@@ -93,6 +90,10 @@ create table if not exists public.entregas (
   constraint entregas_pkey PRIMARY KEY (beneficiario_cpf, mes),
   constraint entregas_beneficiario_cpf_fkey FOREIGN KEY (beneficiario_cpf) REFERENCES public.beneficiarios(cpf) ON UPDATE CASCADE ON DELETE CASCADE
 );
+
+-- colunas removidas (bancos criados por versões anteriores)
+alter table public.beneficiarios
+  drop column if exists motivo_alteracao, drop column if exists inicio, drop column if exists termino;
 
 alter sequence public.beneficiarios_numero_seq owned by public.beneficiarios.numero;
 grant usage on sequence public.beneficiarios_numero_seq to authenticated;
