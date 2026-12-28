@@ -409,7 +409,7 @@ async function telaFicha(numero) {
         b.regiao ? seloRegiao(b.regiao) : '') : ''),
     b.alerta_mesa ? el('div', { className: 'aviso-mesa' }, el('b', {}, 'Alerta para a mesa'), b.alerta_mesa) : '',
     secao('👤 Identificação', grade(campos('nome'),
-      el('label', {}, 'CPF', cpf, pendente(b.cpf) && b.cpf_original ? 'Digitado na planilha: ' + b.cpf_original : ''),
+      el('label', {}, 'CPF', cpf, pendente(b.cpf) && b.cpf_original ? 'Herdado da planilha: ' + b.cpf_original : ''),
       campos('telefone', 'tipo', 'status', 'classificacao', 'cid_2026'))),
     secao('🏠 Endereço', grade(campos('regiao', 'rua_principal', 'numero_referencia', 'viela', 'numero_casa', 'referencia'))),
     secao('🗓️ Visitação', grade(campos('data_visita', 'responsavel_visita'))),
