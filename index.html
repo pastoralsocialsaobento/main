@@ -286,8 +286,9 @@ async function telaLista() {
       el('td', { className: 'num' }, destacar(b.numero, filtro.q)),
       el('td', {}, b.status === 'Inativo' ? el('span', { className: 'selo inativo' }, 'Inativo') : '', destacar(b.nome, filtro.q), reservaAchada(b, filtro.q),
         b.alerta_mesa ? el('div', { className: 'alerta-nome' }, '⚠️ ' + b.alerta_mesa) : ''),
+      el('td', { className: 'tipo' }, seloTipo(b.tipo)),
       el('td', { className: 'cpf' }, destacar(fmtCpf(b.cpf), filtro.q)), el('td', { className: 'tel' }, destacar(b.telefone, filtro.q)),
-      el('td', {}, seloRegiao(b.regiao)), el('td', {}, seloTipo(b.tipo)))));
+      el('td', {}, seloRegiao(b.regiao)))));
   };
   const sel = (campo, rotulo) => el('select', { onchange: e => { filtro[campo] = e.target.value; desenhar(); } },
     el('option', { value: '' }, rotulo), unicos(campo).map(v => el('option', { value: v, selected: filtro[campo] === v }, v)));
@@ -300,7 +301,7 @@ async function telaLista() {
     )),
     total,
     el('div', { className: 'scroll box lista' }, el('table', { className: 'cartoes lista-c' },
-      el('thead', {}, el('tr', {}, ['Nº', 'Nome', 'CPF', 'Telefone', 'Região', 'Tipo'].map(t => el('th', {}, t)))), corpo)));
+      el('thead', {}, el('tr', {}, ['Nº', 'Nome', 'Tipo', 'CPF', 'Telefone', 'Região'].map(t => el('th', { className: t === 'Tipo' ? 'tipo' : '' }, t)))), corpo)));
   desenhar();
   ajustarPar();
 }
@@ -456,9 +457,7 @@ async function telaEntregas() {
     .map(b => el('tr', { className: b.status === 'Inativo' ? 'inativo' : '' },
       el('td', { className: 'quem' }, el('div', { className: 'nome' }, b.status === 'Inativo' ? el('span', { className: 'selo inativo' }, 'Inativo') : '', destacar(b.nome, q)),
         el('div', { className: 'doc' }, 'Nº ', destacar(b.numero, q), ' · ', destacar(fmtCpf(b.cpf), q)), reservaAchada(b, q),
-        b.alerta_mesa ? el('span', { className: 'tag' }, b.alerta_mesa) : '',
-        el('div', { className: 'tipo-estreito' }, seloTipo(b.tipo))),
-      el('td', { className: 'tipo-col' }, seloTipo(b.tipo)),
+        b.alerta_mesa ? el('span', { className: 'tag' }, b.alerta_mesa) : ''),
       meses.map(m => el('td', { className: classe(m) }, el('input', { type: 'checkbox', checked: marcados.has(chave(b.cpf, m)),
         'aria-label': `Entregue em ${nomeMes(m)} para ${b.nome}`, onchange: async ev => {
           if (!await marcar(b.cpf, m, ev.target)) return;
@@ -466,7 +465,7 @@ async function telaEntregas() {
           const s = subtotais.get(m); s.textContent = +s.textContent + (ev.target.checked ? 1 : -1);
         } }))))));
   const quadro = el('div', { className: 'box matriz' }, el('table', { className: 'entregas-m' },
-    el('thead', {}, el('tr', {}, el('th', { className: 'quem' }, 'Nome', el('small', {}, 'entregas →')), el('th', { className: 'tipo-col' }, 'Tipo'),
+    el('thead', {}, el('tr', {}, el('th', { className: 'quem' }, 'Nome', el('small', {}, 'entregas →')),
       meses.map(m => el('th', { className: classe(m) }, el('span', {}, MESES[+m.slice(5, 7) - 1] + '/' + m.slice(2, 4)), subtotais.get(m))))),
     corpo));
   app.replaceChildren(
