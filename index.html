@@ -87,6 +87,18 @@ const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'o
 const nomeMes = m => MESES[+m.slice(5, 7) - 1] + '/' + m.slice(0, 4);
 const mesAtual = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`; };
 
+// entregas: de mar/2026 (início) até daqui a dois meses, mais qualquer outro mês já gravado
+function mesesEntrega(entregas) {
+  const meses = new Set(entregas.map(e => e.mes));
+  const hoje = new Date();
+  for (let d = new Date(2026, 2, 1); d <= new Date(hoje.getFullYear(), hoje.getMonth() + 2, 1); d.setMonth(d.getMonth() + 1))
+    meses.add(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`);
+  return [...meses].sort();
+}
+
+// colunas da tela de entregas: mar/26 a fev/27. Para o ano seguinte, atualizar aqui
+const MESES_CICLO = ['2026-03', '2026-04', '2026-05', '2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11', '2026-12', '2027-01', '2027-02'].map(m => m + '-01');
+
 // Alguns visualizadores bloqueiam o envio de formulários; por isso o clique (e o Enter) é tratado aqui.
 document.addEventListener('click', e => {
   const botao = e.target.closest('button[type=submit]');
@@ -385,11 +397,7 @@ async function telaFicha(numero) {
     } catch (e) { salvar.disabled = false; falha(e); }
   }
 
-  const meses = new Set(entregas.map(e => e.mes));
-  const hoje = new Date();
-  for (let d = new Date(2026, 2, 1); d <= new Date(hoje.getFullYear(), hoje.getMonth() + 2, 1); d.setMonth(d.getMonth() + 1))
-    meses.add(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`);
-  const blocoEntregas = [...meses].sort().map(m => el('label', { className: 'c' },
+  const blocoEntregas = mesesEntrega(entregas).map(m => el('label', { className: 'c' },
     el('input', { type: 'checkbox', checked: entregas.some(e => e.mes === m), onchange: ev => marcar(b.cpf, m, ev.target) }), nomeMes(m)));
 
   app.replaceChildren(el('form', { onsubmit: gravar, oninput: e => { if (!e.target.dataset.direto) sujo = true; } },
@@ -423,29 +431,39 @@ async function marcar(cpf, mes, caixa) {
 }
 
 // ---------- entregas do mês ----------
-let mesEscolhido = mesAtual();
 async function telaEntregas() {
   const [, feitas] = await Promise.all([carregarLista(),
-    tudo(() => sb.from('entregas').select('beneficiario_cpf').eq('mes', mesEscolhido).order('beneficiario_cpf'))]);
-  const marcados = new Set(feitas.map(x => x.beneficiario_cpf));
-  const corpo = el('tbody'), total = el('strong');
-  const contar = () => total.textContent = marcados.size + ' entrega(s)';
+    tudo(() => sb.from('entregas').select('beneficiario_cpf,mes').order('beneficiario_cpf').order('mes'))]);
+  const meses = MESES_CICLO, atual = mesAtual();
+  const chave = (cpf, mes) => cpf + '|' + mes;
+  const marcados = new Set(feitas.map(x => chave(x.beneficiario_cpf, x.mes)));
+  const comEntrega = new Set(feitas.filter(x => meses.includes(x.mes)).map(x => x.beneficiario_cpf));
+  const subtotais = new Map(meses.map(m => [m, el('small', {}, String(feitas.filter(x => x.mes === m).length))]));
+  const classe = m => m === atual ? 'mes-col atual' : 'mes-col';
+  const corpo = el('tbody');
   let q = '';
   const desenhar = () => corpo.replaceChildren(...lista
-    .filter(b => (b.status === 'Ativo' || marcados.has(b.cpf)) && casa(b, q))
+    .filter(b => (b.status === 'Ativo' || comEntrega.has(b.cpf)) && casa(b, q))
     .map(b => el('tr', {},
-      el('td', {}, el('input', { type: 'checkbox', checked: marcados.has(b.cpf), 'aria-label': 'Entregue para ' + b.nome, onchange: async ev => {
-        if (await marcar(b.cpf, mesEscolhido, ev.target)) { ev.target.checked ? marcados.add(b.cpf) : marcados.delete(b.cpf); contar(); }
-      } })),
-      el('td', {}, destacar(b.numero, q)), el('td', {}, destacar(b.nome, q), reservaAchada(b, q)), el('td', { className: 'cpf' }, destacar(fmtCpf(b.cpf), q)),
-      el('td', {}, b.alerta_mesa ? el('span', { className: 'tag' }, b.alerta_mesa) : ''))));
+      el('td', { className: 'quem' }, el('div', { className: 'nome' }, destacar(b.nome, q)),
+        el('div', { className: 'doc' }, 'Nº ', destacar(b.numero, q), ' · ', destacar(fmtCpf(b.cpf), q)), reservaAchada(b, q),
+        b.alerta_mesa ? el('span', { className: 'tag' }, b.alerta_mesa) : ''),
+      meses.map(m => el('td', { className: classe(m) }, el('input', { type: 'checkbox', checked: marcados.has(chave(b.cpf, m)),
+        'aria-label': `Entregue em ${nomeMes(m)} para ${b.nome}`, onchange: async ev => {
+          if (!await marcar(b.cpf, m, ev.target)) return;
+          ev.target.checked ? marcados.add(chave(b.cpf, m)) : marcados.delete(chave(b.cpf, m));
+          const s = subtotais.get(m); s.textContent = +s.textContent + (ev.target.checked ? 1 : -1);
+        } }))))));
+  const quadro = el('div', { className: 'box matriz' }, el('table', { className: 'entregas-m' },
+    el('thead', {}, el('tr', {}, el('th', { className: 'quem' }, 'Nome', el('small', {}, 'entregas →')),
+      meses.map(m => el('th', { className: classe(m) }, el('span', {}, MESES[+m.slice(5, 7) - 1] + '/' + m.slice(2, 4)), subtotais.get(m))))),
+    corpo));
   app.replaceChildren(
     el('div', { className: 'bar mes' },
-      el('input', { type: 'month', value: mesEscolhido.slice(0, 7), onchange: e => { if (e.target.value) { mesEscolhido = e.target.value + '-01'; ir('entregas'); } } }),
-      el('input', { type: 'search', placeholder: 'Nome, reserva, CPF, número ou telefone', size: 32, oninput: e => { q = e.target.value; desenhar(); } }), total),
-    el('div', { className: 'scroll box' }, el('table', { className: 'cartoes entregas-c' },
-      el('thead', {}, el('tr', {}, ['Entregue', 'Nº', 'Nome', 'CPF', 'Alerta de mesa'].map(t => el('th', {}, t)))), corpo)));
-  contar(); desenhar();
+      el('input', { type: 'search', placeholder: 'Nome, reserva, CPF, número ou telefone', size: 32, oninput: e => { q = e.target.value; desenhar(); } })),
+    quadro);
+  desenhar();
+  quadro.scrollLeft = quadro.scrollWidth; // em tela estreita, começa nos meses mais recentes
 }
 
 // links gerados nesta aba, para reexibir o QR Code (o banco guarda só o hash)
@@ -521,17 +539,19 @@ const ICONE_COPIAR = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="htt
 
 // ---------- meu acesso ----------
 function telaSenha() {
-  const s1 = el('input', { type: 'password', required: true, minLength: 8, autocomplete: 'new-password' });
-  const s2 = el('input', { type: 'password', required: true, minLength: 8, autocomplete: 'new-password' });
-  app.replaceChildren(el('form', { className: 'box', onsubmit: async ev => {
-    ev.preventDefault();
-    if (s1.value !== s2.value) return aviso('As senhas não conferem.', true);
-    const { error } = await sb.auth.updateUser({ password: s1.value });
-    if (error) return falha(error);
-    ev.target.reset(); aviso('Senha alterada.');
-  } }, el('h2', {}, 'Meu Acesso'), el('p', {}, 'E-mail: ', el('strong', {}, eu.email || '')), el('div', { className: 'grid' },
-    el('label', {}, 'Nova senha (mínimo 8 caracteres)', s1), el('label', {}, 'Repita a nova senha', s2)),
-    el('p', {}, el('button', { className: 'p', type: 'submit' }, 'Alterar'))));
+  const senha = rotulo => el('input', { type: 'password', required: true, minLength: 8, autocomplete: 'new-password', placeholder: rotulo, 'aria-label': rotulo });
+  const s1 = senha('Nova senha'), s2 = senha('Repita a nova senha');
+  app.replaceChildren(
+    el('div', { className: 'box centro' }, el('h2', {}, 'Meu Acesso'), el('div', { className: 'conta' }, eu.email || '')),
+    el('form', { className: 'box', onsubmit: async ev => {
+      ev.preventDefault();
+      if (s1.value !== s2.value) return aviso('As senhas não conferem.', true);
+      const { error } = await sb.auth.updateUser({ password: s1.value });
+      if (error) return falha(error);
+      ev.target.reset(); aviso('Senha alterada.');
+    } }, el('h2', { className: 'centro' }, 'Alterar senha'),
+      el('div', { className: 'bar mes acesso-novo' }, s1, s2, el('button', { className: 'p', type: 'submit' }, 'Alterar')),
+      el('p', { className: 'centro dica' }, 'A nova senha precisa ter no mínimo 8 caracteres.')));
 }
 entrar();
 </script>

@@ -112,8 +112,6 @@
 /* ---------- entregas do mês: mesmo visual da busca, sempre centralizado ---------- */
 .pg-cadastro .bar.mes{justify-content:center;gap:10px}
 .pg-cadastro .bar.mes>input[type=search]{flex:0 1 340px;height:38px;border-radius:19px}
-.pg-cadastro .bar.mes>input[type=month]{height:38px;border-radius:10px;padding:0 12px}
-.pg-cadastro .bar.mes>strong{background:#1f3a5f;color:#fff;border-radius:17px;padding:0 16px;line-height:34px;font-weight:400;white-space:nowrap}
 
 /* ---------- computador ---------- */
 @media (min-width:701px){
@@ -152,8 +150,6 @@
 .pg-cadastro .bar>label.c{min-height:38px}
 .pg-cadastro .bar.mes{gap:8px;margin-bottom:8px}
 .pg-cadastro .bar.mes>input[type=search]{-webkit-appearance:none;appearance:none;order:-1;flex:1 0 100%;height:42px;border-radius:21px;font-size:13px}
-.pg-cadastro .bar.mes>input[type=month]{height:34px;min-height:34px;padding:0 12px;font-size:13px}
-.pg-cadastro .bar.mes>strong{font-size:13px;line-height:34px}
 .pg-cadastro button.voltar{font-size:12px;padding:6px 12px;min-height:40px}
 
 .pg-cadastro header{justify-content:center;padding:8px 10px}
@@ -196,13 +192,6 @@
 .pg-cadastro .lista-c td:nth-child(5){grid-area:4/1}
 .pg-cadastro .lista-c td:nth-child(6){grid-area:4/2;justify-self:end}
 .pg-cadastro .lista-c td:nth-child(7){grid-area:5/1/6/3}
-.pg-cadastro .entregas-c tr{grid-template-columns:32px auto 1fr;align-items:center}
-.pg-cadastro .entregas-c td:nth-child(1){grid-area:1/1/4/2}
-.pg-cadastro .entregas-c td:nth-child(2){grid-area:2/2}
-.pg-cadastro .entregas-c td:nth-child(2)::before{content:"Nº "}
-.pg-cadastro .entregas-c td:nth-child(3){grid-area:1/2/2/4;font-weight:600;font-size:15px}
-.pg-cadastro .entregas-c td:nth-child(4){grid-area:2/3}
-.pg-cadastro .entregas-c td:nth-child(5){grid-area:3/2/4/4}
 }
 
 /* celular estreito: abas e Sair em uma linha só */
@@ -220,9 +209,12 @@
 .pg-cadastro label input,.pg-cadastro label select,.pg-cadastro label textarea,.pg-cadastro label output{color:#e4e7ec}
 .pg-cadastro header{background:#182c48}
 .pg-cadastro button.p{background:#3566a6;border-color:#3566a6;color:#fff}
-.pg-cadastro .bar.mes>strong{background:#3566a6}
 .pg-cadastro button.x{color:#ff8a80}
 .pg-cadastro .box,.pg-cadastro table,.pg-cadastro .cartoes tr{background:#1b2029;border-color:#333c4a}
+.pg-cadastro .entregas-m thead th,.pg-cadastro .entregas-m .quem{background:#1b2029}
+.pg-cadastro .entregas-m .mes-col.atual{background:#263248}
+.pg-cadastro .entregas-m input[type=checkbox]::after{background:#4a5568}
+.pg-cadastro .entregas-m input[type=checkbox]:checked::after{background:#2e5a34;color:#d9efd9}
 .pg-cadastro th,.pg-cadastro td{border-bottom-color:#333c4a}
 .pg-cadastro tbody tr.click:hover{background:#263248}
 .pg-cadastro .tag{background:#5a4a12;color:#ffe9a8}
@@ -240,8 +232,29 @@
 
 /* aba Mesa: mesmo visual da busca e dos filtros */
 .pg-cadastro .centro{text-align:center}
+.pg-cadastro .conta{display:inline-block;background:#e6eaf0;border-radius:19px;padding:8px 18px;overflow-wrap:anywhere}
+.pg-cadastro .dica{margin:10px 0 0;font-size:13px;opacity:.7}
+/* entregas: um mês por coluna; subtotal no topo e nome fixos ao rolar */
+.pg-cadastro .box.matriz{padding:0;overflow:auto;max-height:calc(100vh - 190px);min-height:300px}
+.pg-cadastro .entregas-m{border-collapse:separate;border-spacing:0}
+.pg-cadastro .entregas-m thead th{position:sticky;top:0;z-index:2;background:#fff;vertical-align:bottom}
+.pg-cadastro .entregas-m .quem{position:sticky;left:0;z-index:1;background:#fff;min-width:150px}
+.pg-cadastro .entregas-m thead th.quem{z-index:3}
+.pg-cadastro .entregas-m th small{display:block;font-weight:400;opacity:.7}
+.pg-cadastro .entregas-m .nome{font-weight:600}
+.pg-cadastro .entregas-m .doc{font-size:12px;opacity:.7}
+.pg-cadastro .entregas-m .mes-col{text-align:center;vertical-align:middle;padding:6px 4px;min-width:52px}
+.pg-cadastro .entregas-m th.mes-col{vertical-align:bottom;font-size:14px;font-weight:700;white-space:nowrap}
+.pg-cadastro .entregas-m th.mes-col>small{font-size:11px;opacity:.6}
+.pg-cadastro .entregas-m .mes-col.atual{background:#eef3fb}
+/* marcação discreta: ponto quando não entregue, selo verde quando entregue; a área de toque é maior que o desenho */
+.pg-cadastro .entregas-m input[type=checkbox]{-webkit-appearance:none;appearance:none;display:inline-grid;place-content:center;width:40px;height:32px;min-height:0;margin:0;padding:0;border:0;border-radius:8px;background:none;cursor:pointer}
+.pg-cadastro .entregas-m input[type=checkbox]::after{content:'';width:6px;height:6px;border-radius:50%;background:#c3cad5}
+.pg-cadastro .entregas-m input[type=checkbox]:checked::after{content:'✓';width:20px;height:20px;background:#d9efd9;color:#1e5523;font:700 12px/20px system-ui,sans-serif;text-align:center}
+.pg-cadastro .entregas-m input[type=checkbox]:hover{background:#8883}
+.pg-cadastro .entregas-m input[type=checkbox]:disabled{opacity:.4;cursor:wait}
 .pg-cadastro .bar.mes.acesso-novo{margin:0}
-.pg-cadastro .acesso-novo>input[type=text]{flex:0 1 340px;height:38px;border:0;border-radius:19px;padding:0 16px;background:#e6eaf0}
+.pg-cadastro .acesso-novo>input[type=text],.pg-cadastro .acesso-novo>input[type=password]{flex:0 1 340px;height:38px;border:0;border-radius:19px;padding:0 16px;background:#e6eaf0}
 .pg-cadastro .acesso-novo>select{height:38px;border-radius:10px;padding:0 12px}
 .pg-cadastro .acesso-novo>button{height:34px;padding:0 16px;border-radius:17px}
 .pg-cadastro .convite{text-align:center}
@@ -256,7 +269,7 @@
 .pg-cadastro .tag.uso{background:#d9efd9;color:#1e5523}
 .pg-cadastro button.encerrar{height:32px;min-height:32px;padding:0 16px;border-radius:16px;border-color:#c62828;background:none;color:#c62828;font-size:13px}
 @media (max-width:700px){
-.pg-cadastro .acesso-novo>input[type=text]{flex:1 0 100%;height:42px;border-radius:21px;font-size:13px}
+.pg-cadastro .acesso-novo>input[type=text],.pg-cadastro .acesso-novo>input[type=password]{flex:1 0 100%;height:42px;border-radius:21px;font-size:13px}
 .pg-cadastro .acesso-novo>select{height:34px;min-height:34px;font-size:13px}
 .pg-cadastro .acesso-novo>button{height:34px;min-height:34px;font-size:13px}
 .pg-cadastro .link>input{font-size:13px;min-height:42px}
@@ -268,7 +281,7 @@
 .pg-cadastro .acessos-c td:nth-child(4){grid-area:1/2/4/3}
 }
 @media (prefers-color-scheme:dark){
-.pg-cadastro .acesso-novo>input[type=text],.pg-cadastro .convite .link{background:#232a35}
+.pg-cadastro .acesso-novo>input[type=text],.pg-cadastro .acesso-novo>input[type=password],.pg-cadastro .conta,.pg-cadastro .convite .link{background:#232a35}
 .pg-cadastro .link>input,.pg-cadastro .link>button{background:none}
 .pg-cadastro .tag.uso{background:#1e4a23;color:#cdeccf}
 .pg-cadastro button.encerrar{background:none;border-color:#ff8a80;color:#ff8a80}
