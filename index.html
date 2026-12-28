@@ -88,15 +88,6 @@ const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'o
 const nomeMes = m => MESES[+m.slice(5, 7) - 1] + '/' + m.slice(0, 4);
 const mesAtual = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`; };
 
-// entregas: de mar/2026 (início) até daqui a dois meses, mais qualquer outro mês já gravado
-function mesesEntrega(entregas) {
-  const meses = new Set(entregas.map(e => e.mes));
-  const hoje = new Date();
-  for (let d = new Date(2026, 2, 1); d <= new Date(hoje.getFullYear(), hoje.getMonth() + 2, 1); d.setMonth(d.getMonth() + 1))
-    meses.add(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`);
-  return [...meses].sort();
-}
-
 // colunas da tela de entregas: mar/26 a fev/27. Para o ano seguinte, atualizar aqui
 const MESES_CICLO = ['2026-03', '2026-04', '2026-05', '2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11', '2026-12', '2027-01', '2027-02'].map(m => m + '-01');
 
@@ -181,7 +172,7 @@ setInterval(() => { if (eu && vencido()) entrar(); }, 60000);
 function menu() {
   const b = (id, t) => el('button', { className: tela === id ? 'on' : '', onclick: () => ir(id) }, t);
   top_.replaceChildren(el('div', { className: 'titulo' }, el('img', { src: 'thumbs/paroquia.jpg', alt: 'Logo da paróquia' }), el('div', {}, el('h1', {}, TITULO),
-      el('div', { className: 'boasvindas' }, 'Bem-vindo(a) ', el('strong', {}, eu.email || '')))), el('div', { className: 'navegacao' }, el('nav', { className: 'abas' }, b('lista', 'Cadastros'), b('entregas', 'Entregas do mês'),
+      el('div', { className: 'boasvindas' }, 'Bem-vindo(a) ', el('strong', {}, eu.email || '')))), el('div', { className: 'navegacao' }, el('nav', { className: 'abas' }, b('lista', 'Cadastros'), b('entregas', 'Entregas'),
     eu.papel === 'admin' ? b('mesa', 'Mesa') : '', b('senha', 'Meu Acesso')),
     el('button', { className: 'sair', onclick: async () => { if (!podeSair()) return; sessionStorage.removeItem(LINKS); await sb.auth.signOut(); telaLogin(); } }, 'Sair')));
   top_.hidden = false;
@@ -293,9 +284,10 @@ async function telaLista() {
     corpo.replaceChildren(...r.map(b => el('tr', { className: 'click ' + classeTipo(b.tipo) + (b.status === 'Inativo' ? ' inativo' : ''), tabIndex: 0, onclick: () => ir('ficha', b.numero),
       onkeydown: e => e.key === 'Enter' && ir('ficha', b.numero) },
       el('td', {}, el('span', { className: 'num' }, destacar(b.numero, filtro.q))),
-      el('td', {}, destacar(b.nome, filtro.q), b.status === 'Inativo' ? el('span', { className: 'selo inativo' }, 'Inativo') : '', reservaAchada(b, filtro.q)),
+      el('td', {}, seloTipo(b.tipo)),
+      el('td', {}, b.status === 'Inativo' ? el('span', { className: 'selo inativo' }, 'Inativo') : '', destacar(b.nome, filtro.q), reservaAchada(b, filtro.q)),
       el('td', { className: 'cpf' }, destacar(fmtCpf(b.cpf), filtro.q)), el('td', { className: 'tel' }, destacar(b.telefone, filtro.q)),
-      el('td', {}, seloRegiao(b.regiao)), el('td', {}, seloTipo(b.tipo)), el('td', { className: 'alerta' }, b.alerta_mesa ? el('span', { className: 'tag al' }, b.alerta_mesa) : ''))));
+      el('td', {}, seloRegiao(b.regiao)), el('td', { className: 'alerta' }, b.alerta_mesa ? el('span', { className: 'tag al' }, b.alerta_mesa) : ''))));
   };
   const sel = (campo, rotulo) => el('select', { onchange: e => { filtro[campo] = e.target.value; desenhar(); } },
     el('option', { value: '' }, rotulo), unicos(campo).map(v => el('option', { value: v, selected: filtro[campo] === v }, v)));
@@ -309,7 +301,7 @@ async function telaLista() {
       el('button', { onclick: ev => testarConexao(ev.target) }, 'Testar conexão'),
       eu.papel === 'admin' ? el('button', { className: 'x', onclick: ev => restaurarBackup(ev.target) }, 'Restaurar backup') : ''))),
     el('div', { className: 'scroll box lista' }, el('table', { className: 'cartoes lista-c' },
-      el('thead', {}, el('tr', {}, ['Nº', 'Nome', 'CPF', 'Telefone', 'Região', 'Tipo', 'Alerta de mesa'].map(t => el('th', {}, t)))), corpo)));
+      el('thead', {}, el('tr', {}, ['Nº', 'Tipo', 'Nome', 'CPF', 'Telefone', 'Região', 'Alerta de mesa'].map(t => el('th', {}, t)))), corpo)));
   desenhar();
   ajustarPar();
 }
@@ -357,11 +349,11 @@ const mudancas = entradas => Object.fromEntries(Object.entries(entradas).filter(
 
 async function telaFicha(numero) {
   if (!lista.length) await carregarLista();
-  let b = {}, reservas = [], entrevista = {}, entregas = [];
+  let b = {}, reservas = [], entrevista = {};
   if (numero) {
     b = await ok(sb.from('beneficiarios').select('*').eq('numero', numero).single());
     const de = t => sb.from(t).select('*').eq('beneficiario_cpf', b.cpf);
-    [reservas, entrevista, entregas] = await Promise.all([ok(de('reservas')), ok(de('entrevistas').maybeSingle()), ok(de('entregas'))]);
+    [reservas, entrevista] = await Promise.all([ok(de('reservas')), ok(de('entrevistas').maybeSingle())]);
     entrevista = entrevista || {};
   }
   const eD = {}, eE = {};
@@ -400,9 +392,6 @@ async function telaFicha(numero) {
     } catch (e) { salvar.disabled = false; falha(e); }
   }
 
-  const blocoEntregas = mesesEntrega(entregas).map(m => el('label', { className: 'chip' },
-    el('input', { type: 'checkbox', checked: entregas.some(e => e.mes === m), onchange: ev => marcar(b.cpf, m, ev.target) }), el('span', {}, nomeMes(m))));
-
   const campos = (...colunas) => colunas.map(col => {
     const d = DADOS.find(x => x[0] === col);
     return campo(d, numero ? b[col] : (col === 'status' ? 'Ativo' : ''), eD);
@@ -410,7 +399,7 @@ async function telaFicha(numero) {
   const secao = (titulo, ...filhos) => el('details', { className: 'box sec' }, el('summary', {}, titulo), filhos);
   const grade = (...filhos) => el('div', { className: 'grid' }, filhos);
 
-  app.replaceChildren(el('form', { className: 'ficha ' + classeTipo(b.tipo), onsubmit: gravar, oninput: e => { if (!e.target.dataset.direto) sujo = true; } },
+  app.replaceChildren(el('form', { className: 'ficha ' + classeTipo(b.tipo), onsubmit: gravar, oninput: () => sujo = true },
     el('div', { className: 'capa' },
       el('div', { className: 'topo-ficha' },
         el('button', { type: 'button', className: 'voltar', onclick: () => ir('lista') }, '← Voltar'),
@@ -430,14 +419,12 @@ async function telaFicha(numero) {
     secao('⚠️ Mesa e observações', grade(campos('alerta_mesa', 'observacoes_internas'))),
     secao('🤝 Reservas', res.map(r => el('div', { className: 'grid reserva' },
       el('label', {}, `Reserva ${r.ordem}`, r.nome), el('label', {}, `CPF da reserva ${r.ordem}`, r.cpf)))),
-    numero ? secao('📦 Entregas (gravadas ao marcar)', el('div', { className: 'chips' }, blocoEntregas)) : '',
     secao('📝 Entrevista social', grade(ENTREVISTA.map(d => campo(d, entrevista[d[0]], eE)))),
     el('div', { className: 'acoes-ficha' },
       numero && eu.papel === 'admin' ? el('button', { type: 'button', className: 'excluir', onclick: async () => {
         if (!confirm(`Excluir definitivamente o cadastro ${b.numero} (${b.nome}), com reservas, entrevista e entregas?`)) return;
         try { await ok(sb.from('beneficiarios').delete().eq('numero', b.numero)); sujo = false; ir('lista'); aviso('Cadastro excluído.'); } catch (e) { falha(e); }
       } }, 'Excluir cadastro') : '', salvar)));
-  app.querySelectorAll('input[type=checkbox]').forEach(c => c.dataset.direto = '1');
   app.querySelectorAll('details').forEach((d, i) => d.open = reabrir ? !!reabrir[i] : !numero && i === 0);
   reabrir = null;
 }
@@ -453,7 +440,7 @@ async function marcar(cpf, mes, caixa) {
   finally { caixa.disabled = false; }
 }
 
-// ---------- entregas do mês ----------
+// ---------- entregas ----------
 async function telaEntregas() {
   const [, feitas] = await Promise.all([carregarLista(),
     tudo(() => sb.from('entregas').select('beneficiario_cpf,mes').order('beneficiario_cpf').order('mes'))]);
