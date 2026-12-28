@@ -46,7 +46,7 @@ begin
   return r;
 end $function$;
 revoke all on function public.carteirinha(p_cpf text) from public, anon, authenticated;
-grant execute on function public.carteirinha(p_cpf text) to anon, authenticated;
+-- Desabilitada por padrão. Para habilitar, veja tools/README.md.
 
 notify pgrst, 'reload schema';
 commit;
