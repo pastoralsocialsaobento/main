@@ -154,6 +154,7 @@ async function entrar() {
     if (!session) return telaLogin();
     eu = await ok(sb.from('perfis').select('*').eq('id', session.user.id).maybeSingle());
     if (!eu || !eu.ativo) { await sb.auth.signOut(); telaLogin(); return aviso('Usuário ainda não liberado. Peça a um administrador.', true); }
+    if (eu.papel !== 'admin') { await sb.auth.signOut(); telaLogin(); return aviso('Acesso restrito a administradores.', true); }
     if (eu.papel === 'admin') {
       const { data, error } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
       if (error) throw error;
