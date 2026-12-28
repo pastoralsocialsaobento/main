@@ -167,7 +167,7 @@ setInterval(() => { if (eu && vencido()) entrar(); }, 60000);
 function menu() {
   const b = (id, t) => el('button', { className: tela === id ? 'on' : '', onclick: () => ir(id) }, t);
   top_.replaceChildren(el('div', { className: 'titulo' }, el('img', { src: 'thumbs/paroquia.jpg', alt: 'Logo da paróquia' }), el('div', {}, el('h1', {}, TITULO),
-      el('div', { className: 'boasvindas' }, 'Bem-vindo ', el('strong', {}, eu.email || '')))), el('div', { className: 'navegacao' }, el('nav', { className: 'abas' }, b('lista', 'Cadastros'), b('entregas', 'Entregas do mês'),
+      el('div', { className: 'boasvindas' }, 'Bem-vindo(a) ', el('strong', {}, eu.email || '')))), el('div', { className: 'navegacao' }, el('nav', { className: 'abas' }, b('lista', 'Cadastros'), b('entregas', 'Entregas do mês'),
     eu.papel === 'admin' ? b('mesa', 'Mesa') : '', b('senha', 'Meu Acesso')),
     el('button', { className: 'sair', onclick: async () => { if (!podeSair()) return; await sb.auth.signOut(); telaLogin(); } }, 'Sair')));
   top_.hidden = false;

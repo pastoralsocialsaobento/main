@@ -155,11 +155,7 @@ function telaMesa() {
       pedido++; saida.replaceChildren(); total.textContent = ''; clearTimeout(espera); espera = setTimeout(buscar, 300);
     } });
   app.replaceChildren(
-    el('div', { className: 'usuario' }, el('span', {}, sessao.nome),
-      el('button', { type: 'button', className: 'sair', onclick: async () => {
-        if (!confirm('Sair encerra este acesso. Para voltar, será preciso um novo link. Sair?')) return;
-        try { await chamar('mesa_sair'); encerrada('Acesso encerrado.'); } catch (e) { falha(e); }
-      } }, 'Sair')),
+    el('p', { className: 'usuario' }, 'Bem-vindo(a) ', el('strong', {}, sessao.nome)),
     campo, total, saida);
 }
 
@@ -208,8 +204,10 @@ function mostrar(b, reservas, entregas, q, saida) {
       const r = reservas.find(x => x.ordem === ordem) || {};
       return { ordem, nome: el('input', { value: r.nome || '' }), cpf: el('input', { value: r.cpf || '', inputMode: 'numeric' }), antes: [r.nome || '', r.cpf || ''] };
     });
-    const salvar = el('button', { type: 'submit' }, 'Salvar reservas');
-    blocoReservas.replaceChildren(el('form', { className: 'edicao', oninput: () => editando = true, onsubmit: async ev => {
+    // só habilita quando algum campo difere do que está gravado
+    const salvar = el('button', { type: 'submit', disabled: true }, 'Salvar reservas');
+    const alterou = () => campos.some(c => c.nome.value.trim() !== c.antes[0].trim() || c.cpf.value.trim() !== c.antes[1].trim());
+    blocoReservas.replaceChildren(el('form', { className: 'edicao', oninput: () => { editando = alterou(); salvar.disabled = !editando; }, onsubmit: async ev => {
       ev.preventDefault(); salvar.disabled = true;
       try {
         const mudou = campos.map(c => ({ ordem: c.ordem, nome: c.nome.value.trim(), cpf: c.cpf.value.trim(), antes: c.antes }))

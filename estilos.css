@@ -318,8 +318,7 @@
 .pg-mesa .card input{margin-top:4px}
 .pg-mesa button:disabled{background:#8a918a;color:#fff;cursor:default}
 .pg-mesa button.secundario{background:none;color:var(--texto);border:1px solid var(--linha);margin-top:10px}
-.pg-mesa .usuario{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:var(--fraco);overflow-wrap:anywhere}
-.pg-mesa button.sair{width:auto;padding:6px 16px;border-radius:99px;background:#c62828;color:#fff;font-size:13px}
+.pg-mesa .usuario{margin:0 0 4px;text-align:center;font-size:14px;color:var(--fraco);overflow-wrap:anywhere}
 .pg-mesa .total{color:var(--fraco);font-size:14px;margin:0 0 12px}
 .pg-mesa button.item{display:block;text-align:left;background:var(--card);color:var(--texto);border:1px solid var(--linha);font-weight:400;margin-bottom:8px}
 .pg-mesa .item strong,.pg-mesa .item span{display:block}
