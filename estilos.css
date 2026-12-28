@@ -56,8 +56,21 @@
 .pg-cadastro .tipo-voluntario{color:var(--t-vol)}
 
 /* ---------- login, verificação em duas etapas e avisos ---------- */
-.pg-cadastro #login{max-width:340px;margin:10vh auto}
-.pg-cadastro #login label{margin-bottom:10px}
+/* mesmo formato das telas de entrada da mesa, em azul */
+.pg-cadastro body:has(.entrada){background:#f4f5f7;color:#1c2430}
+.pg-cadastro .entrada{max-width:688px;margin:0 auto;font-size:16px}
+.pg-cadastro .faixa{display:flex;align-items:center;gap:18px;background:linear-gradient(135deg,#1f3a5f,#3566a6);color:#fff;border-radius:16px;padding:28px 22px;margin-bottom:16px}
+.pg-cadastro .faixa img{flex:none;width:104px;height:auto;background:#fff;border-radius:12px;padding:4px}
+.pg-cadastro .faixa h1{margin:0 0 6px;font-size:26px}
+.pg-cadastro .faixa p{margin:0}
+.pg-cadastro .entrada .card{background:#fff;border:1px solid #dde1e8;border-left:6px solid #3566a6;border-radius:16px;padding:22px}
+.pg-cadastro .entrada label{display:block;font-size:14px;color:inherit}
+.pg-cadastro .entrada input{width:100%;margin:4px 0 12px;padding:14px;border:2px solid #4a7fc4;border-radius:10px;background:#fff;color:inherit;font-size:16px}
+.pg-cadastro .entrada label.c{display:flex;align-items:center;gap:10px;margin:4px 0 18px}
+.pg-cadastro .entrada input[type=checkbox]{flex:none;width:22px;height:22px;min-height:0;margin:0;padding:0}
+.pg-cadastro .entrada button{display:block;width:100%;padding:14px;border-radius:10px;font-size:16px;font-weight:700}
+.pg-cadastro .entrada button.p{background:#1f3a5f;border:0;color:#fff}
+.pg-cadastro .entrada button.secundario{background:none;border:1px solid #dde1e8;color:inherit;margin-top:10px}
 .pg-cadastro .chave{overflow-wrap:anywhere}
 .pg-cadastro #msg{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#1c2430;color:#fff;padding:10px 16px;border-radius:8px;max-width:90vw;z-index:9}
 .pg-cadastro #msg.e{background:#a32121}
@@ -216,6 +229,12 @@
 .pg-cadastro #msg{background:#e4e7ec;color:#12151b}
 .pg-cadastro #msg.e{background:#a32121;color:#fff}
 .pg-cadastro #login img{background:#fff;padding:8px;border-radius:8px}
+.pg-cadastro body:has(.entrada){background:#12151b;color:#e4e7ec}
+.pg-cadastro .entrada .card{background:#1b2029;border-color:#333c4a;border-left-color:#3566a6}
+.pg-cadastro .entrada label{color:inherit}
+.pg-cadastro .entrada input{background:#232a35;border-color:#4a7fc4;color:#e4e7ec}
+.pg-cadastro .entrada button.p{background:#3566a6}
+.pg-cadastro .entrada button.secundario{border-color:#333c4a;color:#e4e7ec}
 }
 
 /* ==================== carteirinha ==================== */
@@ -273,6 +292,8 @@
 .pg-mesa .item span{font-size:13px;color:var(--fraco)}
 .pg-mesa .linha.reserva,.pg-mesa .linha.alerta{background:#fff7dc;color:#1d261e;padding-left:10px;padding-right:10px;border-radius:8px;margin-bottom:3px}
 .pg-mesa .linha.reserva>b,.pg-mesa .linha.alerta>b{color:#6b665a}
+.pg-mesa .linha.alerta{background:#f2d5d3;margin-top:12px}
+.pg-mesa .linha.alerta>b{color:#8a3a36}
 .pg-mesa .linha>div{overflow-wrap:anywhere}
 .pg-mesa .edicao{padding:12px 0}
 .pg-mesa .meses span.vazio{background:#ececec;color:#8a8a8a;font-weight:400}
@@ -280,7 +301,19 @@
 .pg-mesa button.entregar:disabled{background:#8a918a}
 .pg-mesa mark{background:#ffe45c;color:#000;border-radius:2px}
 .pg-mesa .qr{display:block;background:#fff;padding:8px;border-radius:8px}
-.pg-mesa dialog{width:min(92vw,420px);border:1px solid var(--linha);border-radius:16px;padding:22px;background:var(--card);color:var(--texto)}
+.pg-mesa dialog{width:min(92vw,420px);border:1px solid var(--linha);border-radius:16px;padding:28px 24px;background:var(--card);color:var(--texto)}
+/* espaçamento explícito, para não depender do padrão de cada navegador */
+.pg-mesa dialog h2{margin:0 0 18px}
+.pg-mesa dialog p{margin:0 0 28px;line-height:1.5}
+.pg-mesa dialog button{display:block;margin:0}
+.pg-mesa dialog button.secundario{margin-top:16px}
 .pg-mesa dialog::backdrop{background:#0008}
 .pg-mesa #msg{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:max-content;max-width:90vw;background:#1c2430;color:#fff;padding:10px 16px;border-radius:8px;border:1px solid #fff5}
 .pg-mesa #msg.e{background:#a32121}
+.pg-mesa label.c{display:flex;align-items:center;gap:10px;margin:4px 0 18px}
+.pg-mesa .card input[type=checkbox]{flex:none;margin:0}
+/* reservas mais estreitas, com o botão de editar encostado nas linhas */
+.pg-mesa .reservas{max-width:440px}
+.pg-mesa .reservas .linha:nth-last-child(2){margin-bottom:0;border-radius:8px 8px 0 0}
+.pg-mesa .reservas>button.secundario{margin:0;border-radius:0 0 10px 10px}
+@media (max-width:600px){.pg-cadastro .faixa{gap:12px;padding:18px 16px}.pg-cadastro .faixa img{width:76px}.pg-cadastro .faixa h1{font-size:21px}.pg-cadastro .faixa p{font-size:14px}.pg-cadastro .entrada .card{padding:16px}}

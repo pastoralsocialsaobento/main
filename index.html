@@ -95,12 +95,16 @@ document.addEventListener('click', e => {
 });
 
 // ---------- login ----------
+// faixa azul com o logo, no mesmo formato das telas de entrada da mesa
+const telaEntrada = form => app.replaceChildren(el('div', { className: 'entrada' },
+  el('div', { className: 'faixa' }, el('img', { src: 'thumbs/paroquia.jpg', alt: 'Paróquia São Bento do Morumbi' }),
+    el('div', {}, el('h1', {}, '📋 Pastoral Social'), el('p', {}, 'Cadastro · Jardim Colombo · em desenvolvimento'))), form));
 function telaLogin() {
   eu = null; lista = []; sujo = false; top_.hidden = true;
   const email = el('input', { type: 'email', required: true, autocomplete: 'username' });
   const senha = el('input', { type: 'password', required: true, autocomplete: 'current-password' });
   const botao = el('button', { className: 'p', type: 'submit' }, 'Entrar');
-  app.replaceChildren(el('form', { id: 'login', className: 'box', onsubmit: async ev => {
+  telaEntrada(el('form', { id: 'login', className: 'card', onsubmit: async ev => {
     ev.preventDefault(); botao.disabled = true; botao.textContent = 'Entrando…';
     try {
       const { error } = await sb.auth.signInWithPassword({ email: email.value.trim(), password: senha.value });
@@ -132,7 +136,7 @@ async function tela2fa() {
   const codigo = el('input', { required: true, inputMode: 'numeric', autocomplete: 'one-time-code', pattern: '[0-9]{6}', maxLength: 6 });
   const botao = el('button', { className: 'p', type: 'submit' }, 'Confirmar');
   const confiar = el('input', { type: 'checkbox' });
-  app.replaceChildren(el('form', { id: 'login', className: 'box', onsubmit: async ev => {
+  telaEntrada(el('form', { id: 'login', className: 'card', onsubmit: async ev => {
     ev.preventDefault(); botao.disabled = true;
     const { error: erro } = await sb.auth.mfa.challengeAndVerify({ factorId: id, code: codigo.value.trim() });
     botao.disabled = false;
@@ -140,7 +144,7 @@ async function tela2fa() {
     if (confiar.checked) confiarNavegador();
     await entrar();
   } }, ...passos, el('label', {}, 'Código de 6 dígitos', codigo), el('label', { className: 'c' }, confiar, 'Confiar neste navegador por 1 dia'), botao,
-    el('button', { type: 'button', onclick: async () => { await sb.auth.signOut(); telaLogin(); } }, 'Cancelar')));
+    el('button', { type: 'button', className: 'secundario', onclick: async () => { await sb.auth.signOut(); telaLogin(); } }, 'Cancelar')));
 }
 async function entrar() {
   try {

@@ -260,7 +260,7 @@ function mostrar(b, reservas, entregas, q, saida) {
     editando = false; confirmar(b, mes, q, saida);
   } }, feitos.has(mes) ? `✓ Cesta ${nomeMes(mes)} entregue` : !ativo ? 'Cadastro inativo: não entregar' : alerta ? 'Alerta de mesa: não entregar' : `📦 Entregar Cesta ${nomeMes(mes)}`);
 
-  const blocoReservas = el('div');
+  const blocoReservas = el('div', { className: 'reservas' });
   const verReservas = () => {
     editando = false;
     blocoReservas.replaceChildren(...[1, 2].flatMap(ordem => {
