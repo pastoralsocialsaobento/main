@@ -20,6 +20,7 @@
 .pg-cadastro label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:#4a5568}
 .pg-cadastro label input,.pg-cadastro label select,.pg-cadastro label textarea{font-size:15px;color:#1c2430}
 .pg-cadastro label.w{grid-column:1/-1}
+.pg-cadastro label output{font-size:15px;color:#1c2430;overflow-wrap:anywhere}
 .pg-cadastro label.c{flex-direction:row;align-items:center;gap:6px}
 .pg-cadastro .box{background:#fff;border:1px solid #dde1e8;border-radius:10px;padding:16px;margin-bottom:14px}
 .pg-cadastro .bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
@@ -216,7 +217,7 @@
 .pg-cadastro body{background:#12151b;color:#e4e7ec}
 .pg-cadastro input,.pg-cadastro select,.pg-cadastro textarea,.pg-cadastro button{background:#232a35;border-color:#465063}
 .pg-cadastro label{color:#aab3c2}
-.pg-cadastro label input,.pg-cadastro label select,.pg-cadastro label textarea{color:#e4e7ec}
+.pg-cadastro label input,.pg-cadastro label select,.pg-cadastro label textarea,.pg-cadastro label output{color:#e4e7ec}
 .pg-cadastro header{background:#182c48}
 .pg-cadastro button.p{background:#3566a6;border-color:#3566a6;color:#fff}
 .pg-cadastro .bar.mes>strong{background:#3566a6}

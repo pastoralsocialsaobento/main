@@ -312,7 +312,7 @@ const DADOS = [['nome', 'Nome'], ['tipo', 'Tipo', 'lista'], ['status', 'Status',
   ['regiao', 'Região', 'lista'], ['telefone', 'Telefone'], ['cid_2026', 'CID 2026'], ['data_visita', 'Data da visitação', 'data'],
   ['responsavel_visita', 'Responsável pela visita'], ['rua_principal', 'Rua principal'], ['numero_referencia', 'Número de referência'],
   ['viela', 'Viela'], ['numero_casa', 'Nº da casa'], ['referencia', 'Referência', 'longo'],
-  ['alerta_mesa', 'Alerta para a mesa', 'longo'], ['observacoes_internas', 'Observações internas', 'longo'], ['nota_planilha', 'Nota trazida da planilha']];
+  ['alerta_mesa', 'Alerta para a mesa', 'longo'], ['observacoes_internas', 'Observações internas', 'longo']];
 const ENTREVISTA = [['apelido', 'Apelido'], ['nome_mae', 'Nome da mãe'], ['data_nascimento', 'Data de nascimento', 'data'], ['estado_civil', 'Estado civil'],
   ['esta_trabalhando', 'Está trabalhando?'], ['doenca_impede_trabalho', 'Doença ou motivo que impeça de trabalhar', 'longo'], ['ja_recebeu_cesta', 'Já recebeu cestas?'],
   ['adultos_moram', 'Adultos na casa'], ['adultos_trabalham', 'Adultos que trabalham'], ['criancas_moram', 'Crianças na casa'], ['criancas_estudam', 'Crianças que estudam'],
@@ -335,6 +335,9 @@ function campo([col, rotulo, tipo], valor, entradas) {
   entradas[col] = { c, antes: c.value };
   return el('label', { className: tipo === 'longo' ? 'w' : '' }, rotulo, c);
 }
+// somente leitura: preenchidos pelo banco a cada alteração
+const soLeitura = (rotulo, valor) => el('label', {}, rotulo, el('output', {}, valor || '—'));
+const dataHora = v => (v || '').replace(/^(\d{4})-(\d\d)-(\d\d) (\d\d:\d\d).*/, '$3/$2/$1 $4');
 // só o que mudou é gravado, para não sobrescrever o que outra pessoa editou em outros campos
 const mudancas = entradas => Object.fromEntries(Object.entries(entradas).filter(([, x]) => x.c.value !== x.antes).map(([k, x]) => [k, x.c.value.trim() || null]));
 
@@ -394,7 +397,8 @@ async function telaFicha(numero) {
       el('h2', {}, numero ? `N.º ${b.numero} — ${b.nome || ''}` : 'Novo cadastro')),
     el('div', { className: 'box' }, el('h2', {}, 'Dados'), el('div', { className: 'grid' },
       el('label', {}, 'CPF', cpf, pendente(b.cpf) && b.cpf_original ? 'Digitado na planilha: ' + b.cpf_original : ''),
-      DADOS.map(d => campo(d, numero ? b[d[0]] : (d[0] === 'status' ? 'Ativo' : ''), eD)))),
+      DADOS.map(d => campo(d, numero ? b[d[0]] : (d[0] === 'status' ? 'Ativo' : ''), eD)),
+      numero ? [soLeitura('Última alteração', dataHora(b.ultima_alteracao)), soLeitura('Alterado por', b.alterado_por)] : '')),
     el('div', { className: 'box' }, el('h2', {}, 'Reservas'), el('div', { className: 'grid' },
       res.map(r => [el('label', {}, `Reserva ${r.ordem}`, r.nome), el('label', {}, `CPF da reserva ${r.ordem}`, r.cpf)]))),
     numero ? el('div', { className: 'box' }, el('h2', {}, 'Entregas (gravadas ao marcar)'), el('div', { className: 'bar' }, blocoEntregas)) : '',

@@ -27,7 +27,6 @@ create table if not exists public.beneficiarios (
   observacoes_internas text,
   ultima_alteracao text,
   alterado_por text,
-  nota_planilha text,
   constraint beneficiarios_pkey PRIMARY KEY (cpf),
   constraint beneficiarios_numero_key UNIQUE (numero),
   constraint beneficiarios_cpf_check CHECK ((cpf ~ '^([0-9]{11}|PENDENTE-[0-9]{4})$'::text))
@@ -93,7 +92,8 @@ create table if not exists public.entregas (
 
 -- colunas removidas (bancos criados por versões anteriores)
 alter table public.beneficiarios
-  drop column if exists motivo_alteracao, drop column if exists inicio, drop column if exists termino;
+  drop column if exists motivo_alteracao, drop column if exists inicio, drop column if exists termino,
+  drop column if exists nota_planilha;
 
 alter sequence public.beneficiarios_numero_seq owned by public.beneficiarios.numero;
 grant usage on sequence public.beneficiarios_numero_seq to authenticated;
