@@ -23,7 +23,7 @@ Administradores precisam de verificação em duas etapas (Google Authenticator),
 
 ### Mesa de entregas
 
-A `mesa.html` não tem login. Um administrador gera, na aba **Mesa** do cadastro, um link (ou código QR) por voluntário. O link vale uma única vez, o acesso vence em poucas horas e pode ser encerrado a qualquer momento. As funções do banco estão em `supabase/mesa.sql`; rode o arquivo no SQL Editor do Supabase antes de publicar as páginas.
+A `mesa.html` não tem login. Um administrador gera, na aba **Mesa** do cadastro, um link (ou código QR) por voluntário. O link vale uma única vez, o acesso vence em poucas horas e pode ser encerrado a qualquer momento. As regras da mesa são funções no banco (Supabase), que não fazem parte deste repositório.
 
 Quem estiver com o aparelho ou receber um link antes do voluntário consegue usar o acesso. O nome no link é o informado pelo administrador, não uma identidade comprovada.
 
