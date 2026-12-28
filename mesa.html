@@ -111,7 +111,7 @@ document.addEventListener('click', e => {
 
 // ---------- login e verificação em duas etapas ----------
 function telaLogin() {
-  eu = null; lista = []; pedido++; editando = false; confirma.close();
+  eu = null; lista = []; pedido++; editando = false; confirma.close(); document.body.className = '';
   const email = el('input', { type: 'email', required: true, autocomplete: 'username' });
   const senha = el('input', { type: 'password', required: true, autocomplete: 'current-password' });
   const botao = el('button', { type: 'submit' }, 'Entrar');
@@ -198,7 +198,7 @@ function procurar(q) {
 
 async function telaMesa() {
   await carregar();
-  editando = false;
+  editando = false; document.body.className = '';
   const total = el('p', { className: 'total' }), saida = el('div');
   let q = '';
   const itens = achados => achados.slice(0, 30).map(b => {
@@ -220,6 +220,7 @@ async function telaMesa() {
     oninput: e => {
       if (!podeSair()) { e.target.value = anterior; return; }
       editando = false; anterior = q = e.target.value;
+      document.body.className = '';
       pedido++; saida.replaceChildren(); clearTimeout(espera); espera = setTimeout(buscar, 300);
     } });
   app.replaceChildren(
@@ -248,6 +249,8 @@ async function abrir(numero, q, saida) {
 }
 
 function mostrar(b, reservas, entregas, q, saida) {
+  // mesmas cores da carteirinha conforme o tipo ('Vulnerável' vira a classe 'vulneravel')
+  document.body.className = norm(b.tipo).trim();
   const feitos = new Set(entregas.map(e => e.mes));
   // 12 meses; começa em mar/2026 e depois acompanha o mês corrente
   const hoje = new Date(), inicio = new Date(Math.max(new Date(2026, 2, 1), new Date(hoje.getFullYear(), hoje.getMonth() - 10, 1)));
