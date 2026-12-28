@@ -37,7 +37,9 @@ A estrutura do banco está na pasta [`supabase/`](supabase/), em arquivos numera
 
 O backup fica no mesmo projeto e não se atualiza sozinho: restaurá-lo desfaz o que foi alterado depois da data da cópia.
 
-## Prevenções contra *enumeration*, *web scraping*, *data mining* e *data harvesting*:
+### Prevenções e limitações 
+
+A página `carteirinhas.html` conta com prevenções contra *enumeration*, *web scraping*, *data mining* e *data harvesting*:
 
 - **Bloqueio por tentativas:** após poucos CPFs errados, o mesmo endereço
   de rede fica temporariamente impedido de consultar.
@@ -48,11 +50,8 @@ O backup fica no mesmo projeto e não se atualiza sozinho: restaurá-lo desfaz o
 - **Dados reduzidos:** o código CID não é enviado (apenas a situação do
   laudo), e o CPF das reservas é mascarado.
 - **Somente leitura:** a carteirinha não altera cadastros.
-
-### Limitações
-
-Essas medidas dificultam coletas de dados do tipo *enumeration*, *web scraping*,
-*data mining* e *data harvesting*, mas não a tornam impossível:
+  
+Essas medidas dificultam coletas de dados desse tipo, mas não a tornam impossível:
 quem trocar de endereço de rede pode fazer novas tentativas, e quem já
 souber o CPF de um beneficiário consegue ver sua respectiva carteirinha.
 
