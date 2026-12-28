@@ -119,7 +119,7 @@ function convite(link) {
     } catch (e) { botao.disabled = false; falha(e); }
   };
   app.replaceChildren(el('div', { className: 'card' },
-    el('p', {}, 'Este link funciona uma única vez, neste aparelho. Não o repasse.'), botao));
+    el('p', { className: 'primeiro-acesso' }, 'Este link funciona uma única vez, neste aparelho. Não o repasse.'), botao));
 }
 function entrar() {
   const link = location.hash.slice(1);

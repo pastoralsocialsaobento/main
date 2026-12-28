@@ -417,6 +417,7 @@
 .pg-mesa .linha>div{overflow-wrap:anywhere}
 .pg-mesa .edicao{padding:12px 0}
 .pg-mesa .meses span.vazio{background:#ececec;color:#8a8a8a;font-weight:400}
+.pg-mesa .card>p.primeiro-acesso{margin:0 0 20px}
 .pg-mesa button.entregar{margin-top:14px;font-size:18px;padding:18px}
 .pg-mesa button.entregar:disabled{background:#8a918a}
 .pg-mesa mark{background:#ffe45c;color:#000;border-radius:2px}
