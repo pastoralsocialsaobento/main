@@ -56,16 +56,54 @@ begin
   end if;
 end $$;
 
--- devolve o id da sessão válida ou interrompe com 'sessao_invalida'
-create or replace function public.mesa_validar(p_sessao text) returns bigint
-language plpgsql stable security definer set search_path = '' as $$
-declare v bigint;
+-- devolve o id da sessão válida ou interrompe com 'sessao_invalida';
+-- guarda o nome do voluntário para o histórico
+CREATE OR REPLACE FUNCTION public.mesa_validar(p_sessao text)
+ RETURNS bigint
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare v bigint; v_nome text;
 begin
-  select id into v from public.mesa_sessoes
+  select id, nome into v, v_nome from public.mesa_sessoes
    where sessao_hash = public.mesa_hash(p_sessao) and not revogado and expira > now();
   if v is null then raise exception 'sessao_invalida'; end if;
+  perform set_config('app.mesa_usuario', 'Mesa: ' || v_nome, true);
   return v;
-end $$;
+end $function$;
+
+-- primeiro uso do link e nome do voluntário no histórico (requer 04_historico.sql)
+alter table public.mesa_sessoes add column if not exists aberto_em timestamptz;
+create schema if not exists private;
+
+CREATE OR REPLACE FUNCTION private.nome_da_mesa()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SET search_path TO ''
+AS $function$
+begin
+  if auth.uid() is null then
+    new.usuario := coalesce(nullif(current_setting('app.mesa_usuario', true), ''), new.usuario);
+  end if;
+  return new;
+end $function$;
+drop trigger if exists nome_da_mesa on private.historico;
+CREATE TRIGGER nome_da_mesa BEFORE INSERT ON private.historico FOR EACH ROW EXECUTE FUNCTION private.nome_da_mesa();
+
+CREATE OR REPLACE FUNCTION private.marcar_abertura()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SET search_path TO ''
+AS $function$
+begin
+  if old.sessao_hash is null and new.sessao_hash is not null then
+    new.aberto_em := now();
+  end if;
+  return new;
+end $function$;
+drop trigger if exists marcar_abertura on public.mesa_sessoes;
+CREATE TRIGGER marcar_abertura BEFORE UPDATE ON public.mesa_sessoes FOR EACH ROW EXECUTE FUNCTION private.marcar_abertura();
 
 -- ---------- administrador ----------
 create or replace function public.mesa_criar(p_nome text, p_horas int default 8) returns text
