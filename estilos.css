@@ -30,8 +30,6 @@
 /* ---------- tabelas e marcações ---------- */
 .pg-cadastro table{width:100%;border-collapse:collapse;background:#fff}
 .pg-cadastro th,.pg-cadastro td{text-align:left;padding:8px;border-bottom:1px solid #e5e8ee;vertical-align:top}
-.pg-cadastro .cpf{white-space:nowrap;min-width:150px}
-.pg-cadastro .tel{min-width:165px;max-width:200px;overflow-wrap:anywhere}
 .pg-cadastro tbody tr.click{cursor:pointer}
 .pg-cadastro tbody tr.click:hover{background:#eef3fb}
 .pg-cadastro .tag{display:inline-block;background:#fff0c2;border-radius:5px;padding:1px 6px;font-size:13px}
@@ -209,8 +207,6 @@
 .pg-cadastro .entregas-m .quem{position:sticky;left:0;z-index:1;background:#fff;min-width:150px}
 .pg-cadastro .entregas-m thead th.quem{z-index:3}
 .pg-cadastro .entregas-m th small{display:block;font-weight:400;opacity:.7}
-.pg-cadastro .entregas-m .nome{font-weight:600}
-.pg-cadastro .entregas-m .doc{font-size:12px;opacity:.7}
 .pg-cadastro .entregas-m .mes-col{text-align:center;vertical-align:middle;padding:6px 4px;min-width:52px}
 .pg-cadastro .entregas-m th.mes-col{vertical-align:bottom;font-size:14px;font-weight:700;white-space:nowrap}
 .pg-cadastro .entregas-m th.mes-col>small{font-size:11px;opacity:.6}
@@ -267,32 +263,36 @@
 .pg-cadastro td .selo.inativo{margin-right:8px}
 
 /* ---------- lista ---------- */
+.pg-cadastro :is(.lista-c,.entregas-m) .nome{font-weight:600}
+.pg-cadastro :is(.lista-c,.entregas-m) .doc{font-size:12px;opacity:.7}
+.pg-cadastro .lista-c .num{opacity:.6;font-variant-numeric:tabular-nums}
+.pg-cadastro .lista-c .cpf{white-space:nowrap}
+.pg-cadastro .lista-c tr.inativo td:is(.num,.pessoa,.cpf,.tel,.so-pc){opacity:.6}
 .pg-cadastro .painel>.bar{margin:0}
 .pg-cadastro .total{margin:10px 4px 6px;font-size:12px;opacity:.65}
-.pg-cadastro .lista-c .num{opacity:.6;font-variant-numeric:tabular-nums}
 .pg-cadastro .alerta-nome{margin-top:2px;font-size:12px;font-weight:400;color:#a3342e}
 .pg-cadastro .painel>.bar{margin:0}
-.pg-cadastro .lista-c tr.inativo td:nth-child(-n+2),.pg-cadastro .lista-c tr.inativo :is(td.cpf,td.tel){opacity:.6}
 @media (min-width:701px){
 .pg-cadastro .box.lista{padding:0;border-radius:16px}
 .pg-cadastro .lista-c th{font-size:12px;text-transform:uppercase;color:#667085;padding:12px 8px}
-.pg-cadastro .lista-c th:first-child,.pg-cadastro .lista-c td:first-child{padding-left:16px}
-.pg-cadastro .lista-c td:nth-child(2){font-weight:600}
+.pg-cadastro .lista-c th:first-child,.pg-cadastro .lista-c td.pessoa{padding-left:16px}
 .pg-cadastro .lista-c :is(th,td).tipo{text-align:center}
-.pg-cadastro .lista-c :is(th,td):nth-child(2){width:46%}
-.pg-cadastro .lista-c :is(th,td):is(:nth-child(4),:nth-child(5)){width:1%;min-width:0;white-space:nowrap;padding-right:14px}
+/* larguras automáticas, conforme o conteúdo */
+.pg-cadastro .lista-c .so-cel{display:none}
+.pg-cadastro .lista-c :is(.tel,.doc){white-space:nowrap}
 .pg-cadastro .lista-c tr:last-child td{border-bottom:0}
 }
 
 @media (max-width:700px){
 .pg-cadastro table.cartoes.lista-c tr{grid-template-columns:auto 1fr auto;gap:5px 10px;align-items:center;border-radius:14px}
-.pg-cadastro table.cartoes.lista-c td:nth-child(1){grid-area:1/1;font-size:12px}
-.pg-cadastro table.cartoes.lista-c td:nth-child(1)::before{content:'Nº '}
-.pg-cadastro table.cartoes.lista-c td:nth-child(2){grid-area:2/1/3/4;font-weight:600;font-size:15px}
-.pg-cadastro table.cartoes.lista-c td:nth-child(3){grid-area:1/3;justify-self:end}
-.pg-cadastro table.cartoes.lista-c td:nth-child(4){grid-area:3/1/4/3}
-.pg-cadastro table.cartoes.lista-c td:nth-child(5){grid-area:3/3;justify-self:end}
-.pg-cadastro table.cartoes.lista-c td:nth-child(6){grid-area:1/2;justify-self:start}
+.pg-cadastro table.cartoes.lista-c td.num{grid-area:1/1;font-size:12px}
+.pg-cadastro table.cartoes.lista-c td.num::before{content:'Nº '}
+.pg-cadastro table.cartoes.lista-c td.pessoa{grid-area:2/1/3/4;font-size:15px}
+.pg-cadastro table.cartoes.lista-c td.tipo{grid-area:1/3;justify-self:end}
+.pg-cadastro table.cartoes.lista-c td.cpf{grid-area:3/1/4/3}
+.pg-cadastro table.cartoes.lista-c td.tel{grid-area:3/3;justify-self:end}
+.pg-cadastro table.cartoes.lista-c td.regiao{grid-area:1/2;justify-self:start}
+.pg-cadastro .lista-c :is(.doc,.so-pc),.pg-cadastro table.cartoes.lista-c td.so-pc{display:none}
 .pg-cadastro .bar.filtros>.par{grid-area:3/1/4/7}
 }
 

@@ -199,10 +199,13 @@ async function ir(destino, arg) {
 const carregarLista = async () => {
   const [pessoas, reservas] = await Promise.all([
     tudo(() => sb.from('beneficiarios').select('*').order('numero')),
-    tudo(() => sb.from('reservas').select('beneficiario_cpf,ordem,nome').order('beneficiario_cpf').order('ordem'))]);
+    tudo(() => sb.from('reservas').select('beneficiario_cpf,ordem,nome,cpf').order('beneficiario_cpf').order('ordem'))]);
   const porCpf = {};
-  for (const r of reservas) if (r.nome) (porCpf[r.beneficiario_cpf] ||= []).push(r.nome);
-  for (const b of pessoas) b.reservas = porCpf[b.cpf] || [];
+  for (const r of reservas) (porCpf[r.beneficiario_cpf] ||= []).push(r);
+  for (const b of pessoas) {
+    b.porOrdem = porCpf[b.cpf] || [];
+    b.reservas = b.porOrdem.map(r => r.nome).filter(Boolean); // nomes, usados na busca
+  }
   return lista = pessoas;
 };
 // busca: ignora acentos e maiúsculas; em números, ignora também pontos, traços e parênteses
@@ -273,6 +276,19 @@ function seloRegiao(regiao) {
 const classeTipo = tipo => 't-' + (norm(tipo).trim() || 'beneficiario');
 const seloTipo = tipo => tipo ? el('span', { className: 'selo ' + classeTipo(tipo) }, tipo) : '';
 
+// nome com número e CPF embaixo, e o alerta: o mesmo na lista e nas entregas
+const identificacao = (b, q) => [el('div', { className: 'nome' }, b.status === 'Inativo' ? el('span', { className: 'selo inativo' }, 'Inativo') : '', destacar(b.nome, q)),
+  el('div', { className: 'doc' }, 'Nº ', destacar(b.numero, q), ' · ', destacar(fmtCpf(b.cpf), q))];
+const alertaNome = b => b.alerta_mesa ? el('div', { className: 'alerta-nome' }, '⚠️ ' + b.alerta_mesa) : '';
+// reserva na lista: nome e, embaixo, o CPF no mesmo formato do beneficiário
+function celulaReserva(b, ordem, q) {
+  const r = b.porOrdem.find(x => x.ordem === ordem);
+  if (!r || (!r.nome && !r.cpf)) return el('td', { className: 'so-pc' });
+  const digitos = String(r.cpf || '').replace(/\D/g, '');
+  return el('td', { className: 'so-pc' }, el('div', {}, destacar(r.nome, q)),
+    r.cpf ? el('div', { className: 'doc' }, digitos.length === 11 ? fmtCpf(digitos) : r.cpf) : '');
+}
+
 // ---------- lista de cadastros ----------
 async function telaLista() {
   await carregarLista();
@@ -283,12 +299,13 @@ async function telaLista() {
     total.textContent = r.length + ' cadastro(s)';
     corpo.replaceChildren(...r.map(b => el('tr', { className: 'click ' + classeTipo(b.tipo) + (b.status === 'Inativo' ? ' inativo' : ''), tabIndex: 0, onclick: () => ir('ficha', b.numero),
       onkeydown: e => e.key === 'Enter' && ir('ficha', b.numero) },
-      el('td', { className: 'num' }, destacar(b.numero, filtro.q)),
-      el('td', {}, b.status === 'Inativo' ? el('span', { className: 'selo inativo' }, 'Inativo') : '', destacar(b.nome, filtro.q), reservaAchada(b, filtro.q),
-        b.alerta_mesa ? el('div', { className: 'alerta-nome' }, '⚠️ ' + b.alerta_mesa) : ''),
+      // so-cel: aparece apenas no cartão do celular; so-pc: apenas na tabela do computador
+      el('td', { className: 'num so-cel' }, destacar(b.numero, filtro.q)),
+      el('td', { className: 'pessoa' }, identificacao(b, filtro.q), el('div', { className: 'so-cel' }, reservaAchada(b, filtro.q) || ''), alertaNome(b)),
       el('td', { className: 'tipo' }, seloTipo(b.tipo)),
-      el('td', { className: 'cpf' }, destacar(fmtCpf(b.cpf), filtro.q)), el('td', { className: 'tel' }, destacar(b.telefone, filtro.q)),
-      el('td', {}, seloRegiao(b.regiao)))));
+      el('td', { className: 'cpf so-cel' }, destacar(fmtCpf(b.cpf), filtro.q)), el('td', { className: 'regiao' }, seloRegiao(b.regiao)),
+      el('td', { className: 'tel' }, destacar(b.telefone, filtro.q)),
+      celulaReserva(b, 1, filtro.q), celulaReserva(b, 2, filtro.q))));
   };
   const sel = (campo, rotulo) => el('select', { onchange: e => { filtro[campo] = e.target.value; desenhar(); } },
     el('option', { value: '' }, rotulo), unicos(campo).map(v => el('option', { value: v, selected: filtro[campo] === v }, v)));
@@ -301,7 +318,7 @@ async function telaLista() {
     )),
     total,
     el('div', { className: 'scroll box lista' }, el('table', { className: 'cartoes lista-c' },
-      el('thead', {}, el('tr', {}, ['Nº', 'Nome', 'Tipo', 'CPF', 'Telefone', 'Região'].map(t => el('th', { className: t === 'Tipo' ? 'tipo' : '' }, t)))), corpo)));
+      el('thead', {}, el('tr', {}, ['Nome', 'Tipo', 'Região', 'Telefone', 'Reserva 1', 'Reserva 2'].map(t => el('th', { className: t === 'Tipo' ? 'tipo' : '' }, t)))), corpo)));
   desenhar();
   ajustarPar();
 }
@@ -455,9 +472,7 @@ async function telaEntregas() {
   const desenhar = () => corpo.replaceChildren(...lista
     .filter(b => (b.status === 'Ativo' || comEntrega.has(b.cpf)) && casa(b, q))
     .map(b => el('tr', { className: b.status === 'Inativo' ? 'inativo' : '' },
-      el('td', { className: 'quem' }, el('div', { className: 'nome' }, b.status === 'Inativo' ? el('span', { className: 'selo inativo' }, 'Inativo') : '', destacar(b.nome, q)),
-        el('div', { className: 'doc' }, 'Nº ', destacar(b.numero, q), ' · ', destacar(fmtCpf(b.cpf), q)), reservaAchada(b, q),
-        b.alerta_mesa ? el('span', { className: 'tag' }, b.alerta_mesa) : ''),
+      el('td', { className: 'quem' }, identificacao(b, q), reservaAchada(b, q), alertaNome(b)),
       meses.map(m => el('td', { className: classe(m) }, el('input', { type: 'checkbox', checked: marcados.has(chave(b.cpf, m)),
         'aria-label': `Entregue em ${nomeMes(m)} para ${b.nome}`, onchange: async ev => {
           if (!await marcar(b.cpf, m, ev.target)) return;
