@@ -17,6 +17,7 @@
 <script>
 'use strict';
 // A chave publicável pode ficar no HTML: quem protege os dados são o login e as regras (RLS) do banco.
+const TITULO = 'Cadastro da Pastoral Social - Paróquia São Bento do Morumbi [em desenvolvimento]';
 const URL_BANCO = 'https://azwmvhvrecevndtyoolv.supabase.co';
 const CHAVE = 'sb_publishable_sz9al2d4FiH0eV_a5hw7DA_AQhHt-29';
 const app = document.getElementById('app'), top_ = document.getElementById('top'), msg = document.getElementById('msg');
@@ -170,7 +171,8 @@ async function entrar() {
 setInterval(() => { if (eu && vencido()) entrar(); }, 60000);
 function menu() {
   const b = (id, t) => el('button', { className: tela === id ? 'on' : '', onclick: () => ir(id) }, t);
-  top_.replaceChildren(el('div', { className: 'titulo' }, el('img', { src: 'thumbs/paroquia.jpg', alt: 'Logo da paróquia' }), el('div', {}, el('h1', {}, 'Pastoral Social'))), el('div', { className: 'navegacao' }, el('nav', { className: 'abas' }, b('lista', 'Cadastros'), b('entregas', 'Entregas'),
+  top_.replaceChildren(el('div', { className: 'titulo' }, el('img', { src: 'thumbs/paroquia.jpg', alt: 'Logo da paróquia' }), el('div', {}, el('h1', {}, TITULO),
+      el('div', { className: 'boasvindas' }, 'Bem-vindo(a) ', el('strong', {}, eu.email || '')))), el('div', { className: 'navegacao' }, el('nav', { className: 'abas' }, b('lista', 'Cadastros'), b('entregas', 'Entregas'),
     eu.papel === 'admin' ? b('mesa', 'Mesa') : '', b('senha', 'Meu Acesso')),
     el('button', { className: 'sair', onclick: async () => { if (!podeSair()) return; sessionStorage.removeItem(LINKS); await sb.auth.signOut(); telaLogin(); } }, 'Sair')));
   top_.hidden = false;
@@ -451,10 +453,12 @@ async function telaEntregas() {
   let q = '';
   const desenhar = () => corpo.replaceChildren(...lista
     .filter(b => (b.status === 'Ativo' || comEntrega.has(b.cpf)) && casa(b, q))
-    .map(b => el('tr', {},
-      el('td', { className: 'quem' }, el('div', { className: 'nome' }, destacar(b.nome, q)),
+    .map(b => el('tr', { className: b.status === 'Inativo' ? 'inativo' : '' },
+      el('td', { className: 'quem' }, el('div', { className: 'nome' }, b.status === 'Inativo' ? el('span', { className: 'selo inativo' }, 'Inativo') : '', destacar(b.nome, q)),
         el('div', { className: 'doc' }, 'Nº ', destacar(b.numero, q), ' · ', destacar(fmtCpf(b.cpf), q)), reservaAchada(b, q),
-        b.alerta_mesa ? el('span', { className: 'tag' }, b.alerta_mesa) : ''),
+        b.alerta_mesa ? el('span', { className: 'tag' }, b.alerta_mesa) : '',
+        el('div', { className: 'tipo-estreito' }, seloTipo(b.tipo))),
+      el('td', { className: 'tipo-col' }, seloTipo(b.tipo)),
       meses.map(m => el('td', { className: classe(m) }, el('input', { type: 'checkbox', checked: marcados.has(chave(b.cpf, m)),
         'aria-label': `Entregue em ${nomeMes(m)} para ${b.nome}`, onchange: async ev => {
           if (!await marcar(b.cpf, m, ev.target)) return;
@@ -462,7 +466,7 @@ async function telaEntregas() {
           const s = subtotais.get(m); s.textContent = +s.textContent + (ev.target.checked ? 1 : -1);
         } }))))));
   const quadro = el('div', { className: 'box matriz' }, el('table', { className: 'entregas-m' },
-    el('thead', {}, el('tr', {}, el('th', { className: 'quem' }, 'Nome', el('small', {}, 'entregas →')),
+    el('thead', {}, el('tr', {}, el('th', { className: 'quem' }, 'Nome', el('small', {}, 'entregas →')), el('th', { className: 'tipo-col' }, 'Tipo'),
       meses.map(m => el('th', { className: classe(m) }, el('span', {}, MESES[+m.slice(5, 7) - 1] + '/' + m.slice(2, 4)), subtotais.get(m))))),
     corpo));
   app.replaceChildren(

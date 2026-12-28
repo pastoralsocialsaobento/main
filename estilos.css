@@ -75,6 +75,7 @@
 .pg-cadastro header h1{font-size:17px;margin:0}
 .pg-cadastro .titulo{display:flex;align-items:center;gap:10px;margin-right:auto;min-width:0}
 .pg-cadastro .titulo img{flex:none;width:48px;height:48px;object-fit:contain;background:#fff;border-radius:8px;padding:2px}
+.pg-cadastro .boasvindas{color:#7ee2a0;font-size:12px;overflow-wrap:anywhere}
 .pg-cadastro .navegacao{display:flex;flex:none;gap:10px;align-items:center}
 .pg-cadastro .abas{display:flex;flex:none}
 .pg-cadastro .abas>button{border:0;border-radius:0;border-left:1px solid #ffffff2e;background:#ffffff1f;color:#fff;height:34px;min-height:34px;padding-top:0;padding-bottom:0}
@@ -138,6 +139,7 @@
 .pg-cadastro header button{font-size:12px}
 .pg-cadastro .titulo{flex:1 0 100%;margin:0;justify-content:center;text-align:center}
 .pg-cadastro .titulo img{width:44px;height:44px}
+.pg-cadastro .boasvindas{font-size:11px}
 .pg-cadastro .navegacao{flex:1 0 100%;gap:8px}
 .pg-cadastro .navegacao>.abas{flex:1 1 auto}
 .pg-cadastro .navegacao>.abas>button{flex:1 1 auto;height:32px;min-height:32px;white-space:nowrap;padding-left:5px;padding-right:5px}
@@ -213,6 +215,14 @@
 .pg-cadastro .entregas-m th.mes-col{vertical-align:bottom;font-size:14px;font-weight:700;white-space:nowrap}
 .pg-cadastro .entregas-m th.mes-col>small{font-size:11px;opacity:.6}
 .pg-cadastro .entregas-m .mes-col.atual{background:#eef3fb}
+.pg-cadastro .entregas-m .tipo-col{vertical-align:middle}
+.pg-cadastro .entregas-m .tipo-estreito{display:none}
+.pg-cadastro .entregas-m tr.inativo .quem>*,.pg-cadastro .entregas-m tr.inativo .tipo-col>*{opacity:.6}
+/* no celular o tipo fica junto do nome, que é a coluna fixa */
+@media (max-width:700px){
+.pg-cadastro .entregas-m .tipo-col{display:none}
+.pg-cadastro .entregas-m .tipo-estreito{display:block;margin-top:3px}
+}
 /* marcação discreta: ponto quando não entregue, selo verde quando entregue; a área de toque é maior que o desenho */
 .pg-cadastro .entregas-m input[type=checkbox]{-webkit-appearance:none;appearance:none;display:inline-grid;place-content:center;width:40px;height:32px;min-height:0;margin:0;padding:0;border:0;border-radius:8px;background:none;cursor:pointer}
 .pg-cadastro .entregas-m input[type=checkbox]::after{content:'';width:6px;height:6px;border-radius:50%;background:#c3cad5}
@@ -269,7 +279,7 @@
 .pg-cadastro .lista-c .num{opacity:.6;font-variant-numeric:tabular-nums}
 .pg-cadastro .alerta-nome{margin-top:2px;font-size:12px;font-weight:400;color:#a3342e}
 .pg-cadastro .painel>.bar{margin:0}
-.pg-cadastro tr.inativo td:nth-child(-n+4){opacity:.6}
+.pg-cadastro .lista-c tr.inativo td:nth-child(-n+4){opacity:.6}
 @media (min-width:701px){
 .pg-cadastro .box.lista{padding:0;border-radius:16px}
 .pg-cadastro .lista-c th{font-size:12px;text-transform:uppercase;color:#667085;padding:12px 8px}
@@ -300,8 +310,7 @@
 .pg-cadastro .capa>p{margin:0;font-size:13px;opacity:.85}
 .pg-cadastro .capa>h2{margin:2px 0 10px;font-size:24px;overflow-wrap:anywhere}
 .pg-cadastro .selos{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
-.pg-cadastro .capa .selo,.pg-cadastro .capa .cor{border:1px solid #fff9}
-.pg-cadastro .capa .cor{border-radius:99px;padding:2px 12px;font-weight:700}
+.pg-cadastro .capa .selo{border:1px solid #fff9}
 .pg-cadastro .aviso-mesa{background:#f2d5d3;color:#1d261e;border-radius:12px;padding:12px 16px;margin-bottom:14px;overflow-wrap:anywhere}
 .pg-cadastro .aviso-mesa>b{display:block;font-size:12px;text-transform:uppercase;color:#8a3a36}
 .pg-cadastro .box.sec{border-radius:16px;border-left:6px solid var(--c2);padding:18px}
