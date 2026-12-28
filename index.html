@@ -169,7 +169,7 @@ function menu() {
   top_.replaceChildren(el('div', { className: 'titulo' }, el('img', { src: 'thumbs/paroquia.jpg', alt: 'Logo da paróquia' }), el('div', {}, el('h1', {}, TITULO),
       el('div', { className: 'boasvindas' }, 'Bem-vindo(a) ', el('strong', {}, eu.email || '')))), el('div', { className: 'navegacao' }, el('nav', { className: 'abas' }, b('lista', 'Cadastros'), b('entregas', 'Entregas do mês'),
     eu.papel === 'admin' ? b('mesa', 'Mesa') : '', b('senha', 'Meu Acesso')),
-    el('button', { className: 'sair', onclick: async () => { if (!podeSair()) return; await sb.auth.signOut(); telaLogin(); } }, 'Sair')));
+    el('button', { className: 'sair', onclick: async () => { if (!podeSair()) return; sessionStorage.removeItem(LINKS); await sb.auth.signOut(); telaLogin(); } }, 'Sair')));
   top_.hidden = false;
   ajustarTopo();
 }
@@ -443,6 +443,10 @@ async function telaEntregas() {
   contar(); desenhar();
 }
 
+// links gerados nesta aba, para reexibir o QR Code (o banco guarda só o hash)
+const LINKS = 'mesa_links';
+const linksGuardados = () => JSON.parse(sessionStorage.getItem(LINKS) || '{}');
+
 // ---------- mesa: links temporários (somente admin; o banco confere) ----------
 async function telaMesa() {
   const nome = el('input', { type: 'text', required: true, maxLength: 60, placeholder: 'Nome do voluntário', 'aria-label': 'Nome do voluntário' });
@@ -465,11 +469,19 @@ async function telaMesa() {
       sessoes.length ? el('div', { className: 'scroll box' }, el('table', { className: 'cartoes acessos-c' },
         el('thead', {}, el('tr', {}, ['Voluntário', 'Situação', 'Válido até', ''].map(t => el('th', {}, t)))),
         el('tbody', {}, sessoes.map(s => el('tr', {},
-          el('td', {}, s.nome),
+          el('td', {}, el('button', { type: 'button', className: 'nome-link', title: 'Ver QR Code e link', onclick: () => rever(s) }, s.nome)),
           el('td', {}, el('span', { className: s.usado ? 'tag uso' : 'tag' }, s.usado ? 'em uso' : 'ainda não aberto')),
           el('td', {}, hora(s.expira)),
           el('td', {}, el('button', { type: 'button', className: 'encerrar', onclick: () => encerrar(s.id, `Encerrar o acesso de ${s.nome}?`) }, 'Encerrar')))))))
         : '');
+    return sessoes;
+  };
+  const rever = s => {
+    const link = linksGuardados()[s.id];
+    if (s.usado) return aviso('Este link já foi aberto e só funciona uma vez. Gere um novo acesso.', true);
+    if (!link) return aviso('Este link não está guardado nesta aba. Encerre o acesso e gere um novo.', true);
+    mostrarLink(link, s.nome);
+    novo.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
   const mostrarLink = (link, quem) => {
     const qr = qrcode(0, 'M'); qr.addData(link); qr.make();
@@ -478,7 +490,7 @@ async function telaMesa() {
       try { await navigator.clipboard.writeText(link); aviso('Link copiado.'); } catch { campo.select(); aviso('Selecione e copie o link.', true); }
     } }, el('img', { src: ICONE_COPIAR, alt: '', width: 20, height: 20 }));
     novo.replaceChildren(el('div', { className: 'box convite' }, el('h2', {}, 'Link de ' + quem),
-      el('p', {}, 'Mostre o código só para essa pessoa. Ele funciona uma vez e não será exibido de novo.'),
+      el('p', {}, 'Mostre o código só para essa pessoa. Ele funciona uma vez. Para ver de novo, toque no nome em Acessos ativos.'),
       el('img', { src: qr.createDataURL(6, 12), alt: 'Código QR do link de acesso' }),
       el('div', { className: 'link' }, copiar, campo)));
   };
@@ -489,8 +501,12 @@ async function telaMesa() {
       const quem = nome.value.trim();
       const codigo = await ok(sb.rpc('mesa_criar', { p_nome: quem, p_horas: Number(horas.value) }));
       // o GitHub Pages atende mesa.html também pelo endereço sem a extensão
-      mostrarLink(new URL('mesa', location.href).href + '#' + codigo, quem);
-      nome.value = ''; await listar();
+      const link = new URL('mesa', location.href).href + '#' + codigo;
+      mostrarLink(link, quem);
+      nome.value = '';
+      // a lista vem do mais novo para o mais antigo
+      const criado = (await listar()).find(x => x.nome === quem);
+      if (criado) sessionStorage.setItem(LINKS, JSON.stringify({ ...linksGuardados(), [criado.id]: link }));
     } catch (e) { falha(e); }
     finally { gerar.disabled = false; }
   } }, el('h2', { className: 'centro' }, 'Novo acesso para a mesa'), el('div', { className: 'bar mes acesso-novo' }, nome, horas, gerar)), novo, ativos);
