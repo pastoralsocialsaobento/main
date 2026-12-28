@@ -177,10 +177,6 @@
 .pg-cadastro button.p{background:#3566a6;border-color:#3566a6;color:#fff}
 .pg-cadastro button.x{color:#ff8a80}
 .pg-cadastro .box,.pg-cadastro table,.pg-cadastro .cartoes tr{background:#1b2029;border-color:#333c4a}
-.pg-cadastro .entregas-m thead th,.pg-cadastro .entregas-m .quem{background:#1b2029}
-.pg-cadastro .entregas-m .mes-col.atual{background:#263248}
-.pg-cadastro .entregas-m input[type=checkbox]::after{background:#4a5568}
-.pg-cadastro .entregas-m input[type=checkbox]:checked::after{background:#2e5a34;color:#d9efd9}
 .pg-cadastro th,.pg-cadastro td{border-bottom-color:#333c4a}
 .pg-cadastro tbody tr.click:hover{background:#263248}
 .pg-cadastro .tag{background:#5a4a12;color:#ffe9a8}
@@ -440,3 +436,16 @@
 .pg-mesa label{display:block;font-size:14px}
 /* acessos da mesa: nome clicável reabre o QR Code */
 .pg-cadastro button.nome-link{background:none;border:0;padding:0;min-height:0;color:inherit;font:inherit;font-weight:600;text-decoration:underline;text-align:left;cursor:pointer}
+
+/* entrega de cestas na ficha */
+.pg-cadastro .cestas{overflow-x:auto}
+.pg-cadastro .cestas .entregas-m{width:100%}
+.pg-cadastro .cestas .entregas-m thead th{position:static}
+
+/* modo escuro das entregas: depois das regras claras, para prevalecer */
+@media (prefers-color-scheme:dark){
+.pg-cadastro .entregas-m thead th,.pg-cadastro .entregas-m .quem{background:#1b2029}
+.pg-cadastro .entregas-m .mes-col.atual{background:#263248}
+.pg-cadastro .entregas-m input[type=checkbox]::after{background:#4a5568}
+.pg-cadastro .entregas-m input[type=checkbox]:checked::after{background:#2e5a34;color:#d9efd9}
+}

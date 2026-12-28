@@ -391,11 +391,11 @@ const mudancas = entradas => Object.fromEntries(Object.entries(entradas).filter(
 
 async function telaFicha(numero) {
   if (!lista.length) await carregarLista();
-  let b = {}, reservas = [], entrevista = {};
+  let b = {}, reservas = [], entrevista = {}, entregas = [];
   if (numero) {
     b = await ok(sb.from('beneficiarios').select('*').eq('numero', numero).single());
     const de = t => sb.from(t).select('*').eq('beneficiario_cpf', b.cpf);
-    [reservas, entrevista] = await Promise.all([ok(de('reservas')), ok(de('entrevistas').maybeSingle())]);
+    [reservas, entrevista, entregas] = await Promise.all([ok(de('reservas')), ok(de('entrevistas').maybeSingle()), ok(de('entregas'))]);
     entrevista = entrevista || {};
   }
   const eD = {}, eE = {};
@@ -442,7 +442,20 @@ async function telaFicha(numero) {
   const secao = (titulo, ...filhos) => el('details', { className: 'box sec' }, el('summary', {}, titulo), filhos);
   const grade = (...filhos) => el('div', { className: 'grid' }, filhos);
 
-  app.replaceChildren(el('form', { className: 'ficha ' + classeTipo(b.tipo), onsubmit: gravar, oninput: () => sujo = true },
+  // entregas: mesmo quadro da tela de entregas, só com este cadastro; grava ao marcar
+  const cestas = () => {
+    const meses = MESES_CICLO, atual = mesAtual(), feitos = new Set(entregas.map(e => e.mes));
+    const classe = m => m === atual ? 'mes-col atual' : 'mes-col';
+    return el('div', { className: 'cestas' }, el('table', { className: 'entregas-m' },
+      el('thead', {}, el('tr', {},
+        meses.map(m => el('th', { className: classe(m) }, MESES[+m.slice(5, 7) - 1] + '/' + m.slice(2, 4))))),
+      el('tbody', {}, el('tr', {},
+        meses.map(m => el('td', { className: classe(m) }, el('input', { type: 'checkbox', checked: feitos.has(m), 'aria-label': 'Entregue em ' + nomeMes(m),
+          onchange: ev => marcar(b.cpf, m, ev.target) })))))));
+  };
+
+  // as cestas gravam sozinhas e não contam como alteração pendente
+  app.replaceChildren(el('form', { className: 'ficha ' + classeTipo(b.tipo), onsubmit: gravar, oninput: e => { if (e.target.type !== 'checkbox') sujo = true; } },
     el('div', { className: 'capa' },
       el('div', { className: 'topo-ficha' },
         el('button', { type: 'button', className: 'voltar', onclick: () => ir('lista') }, '← Voltar'),
@@ -462,6 +475,7 @@ async function telaFicha(numero) {
     secao('⚠️ Mesa e observações', grade(campos('alerta_mesa', 'observacoes_internas'))),
     secao('🤝 Reservas', res.map(r => el('div', { className: 'grid reserva' },
       el('label', {}, `Reserva ${r.ordem}`, r.nome), el('label', {}, `CPF da reserva ${r.ordem}`, r.cpf)))),
+    numero ? secao('🧺 Entrega de cestas', cestas()) : '',
     secao('📝 Entrevista social', grade(ENTREVISTA.map(d => campo(d, entrevista[d[0]], eE)))),
     el('div', { className: 'acoes-ficha' },
       numero && eu.papel === 'admin' ? el('button', { type: 'button', className: 'excluir', onclick: async () => {
@@ -470,6 +484,8 @@ async function telaFicha(numero) {
       } }, 'Excluir cadastro') : '', salvar)));
   app.querySelectorAll('details').forEach((d, i) => d.open = reabrir ? !!reabrir[i] : !numero && i === 0);
   reabrir = null;
+  // em tela estreita, o quadro abre nos meses mais recentes
+  app.querySelectorAll('.cestas').forEach(q => q.closest('details').addEventListener('toggle', () => q.scrollLeft = q.scrollWidth));
 }
 
 async function marcar(cpf, mes, caixa) {
