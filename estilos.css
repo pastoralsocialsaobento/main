@@ -1,5 +1,5 @@
-/* Estilos das duas páginas. Cada página marca o <html> com uma classe, e suas regras ficam restritas a ela:
-   .pg-cadastro (index.html) e .pg-carteirinha (carteirinhas.html).
+/* Estilos de todas as páginas. Cada página marca o <html> com uma classe, e suas regras ficam restritas a ela:
+   .pg-cadastro (index.html), .pg-carteirinha (carteirinha.html e tools/carteirinhas.html) e .pg-mesa (mesa.html, junto com .pg-carteirinha).
    Celular: até 860px na lista de cadastros, 700px nas demais telas do cadastro e 600px na carteirinha. As cores seguem o modo claro/escuro do aparelho. */
 
 /* ---------- comum ---------- */
@@ -7,7 +7,6 @@
 [hidden]{display:none!important}
 
 /* ==================== cadastro ==================== */
-:root{color-scheme:light dark}
 
 /* ---------- base ---------- */
 .pg-cadastro body{margin:0;font:15px/1.4 system-ui,sans-serif;background:#f4f5f7;color:#1c2430}
@@ -21,7 +20,6 @@
 .pg-cadastro label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:#4a5568}
 .pg-cadastro label input,.pg-cadastro label select,.pg-cadastro label textarea{font-size:15px;color:#1c2430}
 .pg-cadastro label.w{grid-column:1/-1}
-.pg-cadastro label output{font-size:15px;color:#1c2430;overflow-wrap:anywhere}
 .pg-cadastro label.c{flex-direction:row;align-items:center;gap:6px}
 .pg-cadastro .box{background:#fff;border:1px solid #dde1e8;border-radius:10px;padding:16px;margin-bottom:14px}
 .pg-cadastro .bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
@@ -51,7 +49,6 @@
 
 /* ---------- login, verificação em duas etapas e avisos ---------- */
 /* mesmo formato das telas de entrada da mesa, em azul */
-.pg-cadastro body:has(.entrada){background:#f4f5f7;color:#1c2430}
 .pg-cadastro .entrada{max-width:688px;margin:0 auto;font-size:16px}
 .pg-cadastro .faixa{display:flex;align-items:center;gap:18px;background:linear-gradient(135deg,#1f3a5f,#3566a6);color:#fff;border-radius:16px;padding:28px 22px;margin-bottom:16px}
 .pg-cadastro .faixa img{flex:none;width:104px;height:auto;background:#fff;border-radius:12px;padding:4px}
@@ -78,6 +75,7 @@
 .pg-cadastro .entrada .otp input:focus~span.ativo{border-color:#1f3a5f;box-shadow:0 0 0 3px #4a7fc455;background:#fff}
 .pg-cadastro .entrada .otp input:focus~span.ativo:empty::after{content:'';width:2px;height:26px;background:currentColor;animation:piscar 1s steps(1) infinite}
 @keyframes piscar{50%{opacity:0}}
+@media (max-width:600px){.pg-cadastro .faixa{gap:12px;padding:18px 16px}.pg-cadastro .faixa img{width:76px}.pg-cadastro .faixa h1{font-size:21px}.pg-cadastro .faixa p{font-size:14px}.pg-cadastro .entrada .card{padding:16px}}
 .pg-cadastro .chave{overflow-wrap:anywhere}
 .pg-cadastro #msg{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#1c2430;color:#fff;padding:10px 16px;border-radius:8px;max-width:90vw;z-index:9}
 .pg-cadastro #msg.e{background:#a32121}
@@ -107,7 +105,7 @@
 .pg-cadastro .bar.filtros>select:nth-of-type(1){border-radius:10px 0 0 10px}
 .pg-cadastro .bar.filtros>select:nth-of-type(3){border-radius:0 10px 10px 0;border-right-width:1px}
 
-/* ---------- entregas: mesmo visual da busca, sempre centralizado ---------- */
+/* ---------- barra centralizada (Entregas, Mesa e Meu Acesso) ---------- */
 .pg-cadastro .bar.mes{justify-content:center;gap:10px}
 .pg-cadastro .bar.mes>input[type=search]{flex:0 1 340px;height:38px;border-radius:19px}
 
@@ -142,7 +140,6 @@
 .pg-cadastro:where(.movel) .grid{grid-template-columns:1fr}
 .pg-cadastro:where(.movel) .bar>button.p{flex:1 1 100%}
 .pg-cadastro:where(.movel) .bar>input,.pg-cadastro:where(.movel) .bar>select{font-size:12px;padding:6px 9px;min-height:38px;height:38px}
-.pg-cadastro:where(.movel) .bar>label.c{min-height:38px}
 .pg-cadastro:where(.movel) .bar.mes{gap:8px;margin-bottom:8px}
 .pg-cadastro:where(.movel) .bar.mes>input[type=search]{-webkit-appearance:none;appearance:none;order:-1;flex:1 0 100%;height:42px;border-radius:21px;font-size:13px}
 
@@ -185,7 +182,7 @@
 .pg-cadastro body{background:#12151b;color:#e4e7ec}
 .pg-cadastro input,.pg-cadastro select,.pg-cadastro textarea,.pg-cadastro button{background:#232a35;border-color:#465063}
 .pg-cadastro label{color:#aab3c2}
-.pg-cadastro label input,.pg-cadastro label select,.pg-cadastro label textarea,.pg-cadastro label output{color:#e4e7ec}
+.pg-cadastro label input,.pg-cadastro label select,.pg-cadastro label textarea{color:#e4e7ec}
 .pg-cadastro header{background:#182c48}
 .pg-cadastro button.p{background:#3566a6;border-color:#3566a6;color:#fff}
 .pg-cadastro button.x{color:#ff8a80}
@@ -197,16 +194,13 @@
 .pg-cadastro #msg{background:#e4e7ec;color:#12151b}
 .pg-cadastro #msg.e{background:#a32121;color:#fff}
 .pg-cadastro #login img{background:#fff;padding:8px;border-radius:8px}
-.pg-cadastro body:has(.entrada){background:#12151b;color:#e4e7ec}
 .pg-cadastro .entrada .card{background:#1b2029;border-color:#333c4a;border-left-color:#3566a6}
-.pg-cadastro .entrada label{color:inherit}
 .pg-cadastro .entrada input{background:#232a35;border-color:#4a7fc4;color:#e4e7ec}
 .pg-cadastro .entrada button.p{background:#3566a6}
 .pg-cadastro .entrada button.secundario{border-color:#333c4a;color:#e4e7ec}
-.pg-cadastro .entrada .otp input{background:transparent;color:transparent}
 }
 
-/* aba Mesa: mesmo visual da busca e dos filtros */
+/* ---------- Mesa e Meu Acesso ---------- */
 .pg-cadastro .centro{text-align:center}
 .pg-cadastro .conta{display:inline-block;background:#e6eaf0;border-radius:19px;padding:8px 18px;overflow-wrap:anywhere}
 .pg-cadastro .dica{margin:10px 0 0;font-size:13px;opacity:.7}
@@ -243,7 +237,6 @@
 .pg-cadastro .acessos-c td:last-child{text-align:right}
 .pg-cadastro .tag.uso{background:#d9efd9;color:#1e5523}
 .pg-cadastro button.encerrar{height:32px;min-height:32px;padding:0 16px;border-radius:16px;border-color:#c62828;background:none;color:#c62828;font-size:13px}
-/* modo celular (classe "movel", definida no index.html) */
 .pg-cadastro:where(.movel) .acesso-novo>input[type=text],.pg-cadastro:where(.movel) .acesso-novo>input[type=password]{flex:1 0 100%;height:42px;border-radius:21px;font-size:13px}
 .pg-cadastro:where(.movel) .acesso-novo>select{height:34px;min-height:34px;font-size:13px}
 .pg-cadastro:where(.movel) .acesso-novo>button{height:34px;min-height:34px;font-size:13px}
@@ -256,7 +249,6 @@
 .pg-cadastro:where(.movel) .acessos-c td:nth-child(4){grid-area:1/2/4/3}
 @media (prefers-color-scheme:dark){
 .pg-cadastro .acesso-novo>input[type=text],.pg-cadastro .acesso-novo>input[type=password],.pg-cadastro .conta,.pg-cadastro .convite .link{background:#232a35}
-.pg-cadastro .link>input,.pg-cadastro .link>button{background:none}
 .pg-cadastro .tag.uso{background:#1e4a23;color:#cdeccf}
 .pg-cadastro button.encerrar{background:none;border-color:#ff8a80;color:#ff8a80}
 }
@@ -277,7 +269,6 @@
 .pg-cadastro .lista-c .num{opacity:.6;font-variant-numeric:tabular-nums}
 .pg-cadastro .lista-c .cpf{white-space:nowrap}
 .pg-cadastro .lista-c tr.inativo td:is(.num,.pessoa,.cpf,.tel,.so-pc){opacity:.6}
-.pg-cadastro .painel>.bar{margin:0}
 .pg-cadastro .total{margin:10px 4px 6px;font-size:12px;opacity:.65}
 .pg-cadastro .alerta-nome{margin-top:2px;font-size:12px;font-weight:400;color:#a3342e}
 .pg-cadastro .painel>.bar{margin:0}
@@ -294,7 +285,6 @@
 .pg-cadastro .lista-c tr:last-child td{border-bottom:0}
 }
 
-/* modo celular (classe "movel", definida no index.html) */
 .pg-cadastro:where(.movel) table.cartoes.lista-c tr{grid-template-columns:auto 1fr auto;gap:5px 10px;align-items:center;border-radius:14px}
 .pg-cadastro:where(.movel) table.cartoes.lista-c td.num{grid-area:1/1;font-size:12px}
 .pg-cadastro:where(.movel) table.cartoes.lista-c td.num::before{content:'Nº '}
@@ -305,7 +295,6 @@
 .pg-cadastro:where(.movel) .lista-c td.tel>div{max-width:9.5rem;overflow-wrap:anywhere;text-align:right}
 .pg-cadastro:where(.movel) table.cartoes.lista-c td.regiao{grid-area:1/2;justify-self:start}
 .pg-cadastro:where(.movel) .lista-c :is(.doc,.so-pc),.pg-cadastro:where(.movel) table.cartoes.lista-c td.so-pc{display:none}
-.pg-cadastro:where(.movel) .bar.filtros>.par{grid-area:3/1/4/7}
 
 /* lista: a página não rola; só o conteúdo da tabela (ou dos cartões), como nas entregas */
 @media (min-height:521px){
@@ -334,8 +323,7 @@
 .pg-cadastro .aviso-mesa{background:#f2d5d3;color:#1d261e;border-radius:12px;padding:12px 16px;margin-bottom:14px;overflow-wrap:anywhere}
 .pg-cadastro .aviso-mesa>b{display:block;font-size:12px;text-transform:uppercase;color:#8a3a36}
 .pg-cadastro .box.sec{border-radius:16px;border-left:6px solid var(--c2);padding:18px}
-.pg-cadastro .sec summary{font-size:15px;font-weight:700}
-.pg-cadastro .sec summary{cursor:pointer;padding:4px 0}
+.pg-cadastro .sec summary{font-size:15px;font-weight:700;cursor:pointer;padding:4px 0}
 .pg-cadastro .sec[open] summary{margin-bottom:12px}
 .pg-cadastro .ficha label input,.pg-cadastro .ficha label select,.pg-cadastro .ficha label textarea{border-radius:10px;width:100%}
 .pg-cadastro .grid.reserva{background:#fff7dc;border-radius:10px;padding:10px;margin-top:8px}
@@ -345,7 +333,6 @@
 .pg-cadastro .acoes-ficha>button.p{flex:0 1 320px;font-weight:700}
 .pg-cadastro .acoes-ficha>button.excluir{background:none;border-color:#c62828;color:#c62828}
 .pg-cadastro body:has(.acoes-ficha) #msg{bottom:76px}
-/* modo celular (classe "movel", definida no index.html) */
 .pg-cadastro:where(.movel) .capa{padding:14px}
 .pg-cadastro:where(.movel) .topo-ficha{column-gap:6px}
 .pg-cadastro:where(.movel) .alterado{font-size:11px;min-width:0}
@@ -365,6 +352,29 @@
 .pg-cadastro .grid.reserva label{color:#d8cfae}
 .pg-cadastro .acoes-ficha{background:#12151b}
 .pg-cadastro .acoes-ficha>button.excluir{background:none;border-color:#ff8a80;color:#ff8a80}
+}
+
+/* acessos da mesa: nome clicável reabre o QR Code */
+.pg-cadastro button.nome-link{background:none;border:0;padding:0;min-height:0;color:inherit;font:inherit;font-weight:600;text-decoration:underline;text-align:left;cursor:pointer}
+
+/* entrega de cestas na ficha */
+.pg-cadastro .cestas{overflow-x:auto}
+.pg-cadastro .cestas .entregas-m{width:100%}
+.pg-cadastro .cestas .entregas-m thead th{position:static}
+
+/* modo escuro das entregas: depois das regras claras, para prevalecer */
+@media (prefers-color-scheme:dark){
+.pg-cadastro .entregas-m thead th,.pg-cadastro .entregas-m .quem{background:#1b2029}
+.pg-cadastro .entregas-m .mes-col.atual{background:#263248}
+.pg-cadastro .entregas-m input[type=checkbox]::after{background:#4a5568}
+.pg-cadastro .entregas-m input[type=checkbox]:checked::after{background:#2e5a34;color:#d9efd9}
+}
+
+@media (prefers-color-scheme:dark){
+.pg-cadastro .entrada .otp span,.pg-cadastro .entrada .otp span.cheio,.pg-cadastro .entrada .otp input:focus~span.ativo{background:#232a35}
+.pg-cadastro .entrada .otp span{border-color:#333c4a}
+.pg-cadastro .entrada .otp span.cheio{border-color:#4a7fc4}
+.pg-cadastro .entrada .otp input:focus~span.ativo{border-color:#7ba7e0}
 }
 
 /* ==================== carteirinha ==================== */
@@ -441,29 +451,6 @@
 .pg-mesa .reservas{max-width:440px}
 .pg-mesa .reservas .linha:nth-last-child(2){margin-bottom:0;border-radius:8px 8px 0 0}
 .pg-mesa .reservas>button.secundario{margin:0;border-radius:0 0 10px 10px}
-@media (max-width:600px){.pg-cadastro .faixa{gap:12px;padding:18px 16px}.pg-cadastro .faixa img{width:76px}.pg-cadastro .faixa h1{font-size:21px}.pg-cadastro .faixa p{font-size:14px}.pg-cadastro .entrada .card{padding:16px}}
 /* com um cadastro aberto, os campos acompanham a cor do tipo */
 .pg-mesa body.enfermo input,.pg-mesa body.voluntario input,.pg-mesa body.vulneravel input{border-color:var(--g2);background:var(--card)}
 .pg-mesa label{display:block;font-size:14px}
-/* acessos da mesa: nome clicável reabre o QR Code */
-.pg-cadastro button.nome-link{background:none;border:0;padding:0;min-height:0;color:inherit;font:inherit;font-weight:600;text-decoration:underline;text-align:left;cursor:pointer}
-
-/* entrega de cestas na ficha */
-.pg-cadastro .cestas{overflow-x:auto}
-.pg-cadastro .cestas .entregas-m{width:100%}
-.pg-cadastro .cestas .entregas-m thead th{position:static}
-
-/* modo escuro das entregas: depois das regras claras, para prevalecer */
-@media (prefers-color-scheme:dark){
-.pg-cadastro .entregas-m thead th,.pg-cadastro .entregas-m .quem{background:#1b2029}
-.pg-cadastro .entregas-m .mes-col.atual{background:#263248}
-.pg-cadastro .entregas-m input[type=checkbox]::after{background:#4a5568}
-.pg-cadastro .entregas-m input[type=checkbox]:checked::after{background:#2e5a34;color:#d9efd9}
-}
-
-@media (prefers-color-scheme:dark){
-.pg-cadastro .entrada .otp span,.pg-cadastro .entrada .otp span.cheio,.pg-cadastro .entrada .otp input:focus~span.ativo{background:#232a35}
-.pg-cadastro .entrada .otp span{border-color:#333c4a}
-.pg-cadastro .entrada .otp span.cheio{border-color:#4a7fc4}
-.pg-cadastro .entrada .otp input:focus~span.ativo{border-color:#7ba7e0}
-}

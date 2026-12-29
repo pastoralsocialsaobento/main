@@ -29,14 +29,6 @@ create table if not exists antes_restauracao.entregas (like public.entregas);
 alter table backup.entregas enable row level security;
 alter table antes_restauracao.entregas enable row level security;
 
--- colunas removidas: as cópias precisam ter as mesmas colunas, na mesma ordem
-alter table backup.beneficiarios
-  drop column if exists motivo_alteracao, drop column if exists inicio, drop column if exists termino,
-  drop column if exists nota_planilha;
-alter table antes_restauracao.beneficiarios
-  drop column if exists motivo_alteracao, drop column if exists inicio, drop column if exists termino,
-  drop column if exists nota_planilha;
-
 create table if not exists backup.info (
   criado_em timestamp with time zone not null
 );

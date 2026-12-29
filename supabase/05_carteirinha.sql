@@ -1,4 +1,4 @@
--- Consulta pública da carteirinha (carteirinhas.html).
+-- Consulta pública da carteirinha por CPF (tools/carteirinhas.html).
 -- Rode este arquivo inteiro no SQL Editor do Supabase. Pode ser rodado de novo sem perder dados.
 
 begin;

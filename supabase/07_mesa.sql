@@ -14,7 +14,8 @@ create table if not exists public.mesa_sessoes (
   criado_em   timestamptz not null default now(),
   criado_por  uuid not null,
   expira      timestamptz not null,
-  revogado    boolean not null default false
+  revogado    boolean not null default false,
+  aberto_em   timestamptz              -- quando o link foi usado
 );
 
 create table if not exists public.mesa_registro (
@@ -74,7 +75,6 @@ begin
 end $function$;
 
 -- primeiro uso do link e nome do voluntário no histórico (requer 04_historico.sql)
-alter table public.mesa_sessoes add column if not exists aberto_em timestamptz;
 create schema if not exists private;
 
 CREATE OR REPLACE FUNCTION private.nome_da_mesa()

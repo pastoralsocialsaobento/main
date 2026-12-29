@@ -42,6 +42,7 @@ e atualize o arquivo correspondente.
 | `private.historico` | quem alterou o quê e quando |
 | `private.tentativas_carteirinha` | tentativas erradas na consulta pública |
 | `private.batimento` | data da última chamada de `manter_ativo` |
+| `private.carteirinha_codigos` | código do link fixo de cada carteirinha |
 | `backup.*` | cópia para restauração |
 | `antes_restauracao.*` | estado anterior à última restauração |
 

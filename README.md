@@ -7,7 +7,7 @@ Sistema de cadastro da Pastoral Social da Paróquia São Bento do Morumbi. **Em 
 - Cadastro e consulta de beneficiários, enfermos, vulneráveis e voluntários
 - Busca e filtros por status, região, tipo e alerta
 - Ficha com reservas, entregas e entrevista social; CPF ausente gera o alerta "Atualizar CPF"
-- Controle das entregas do mês
+- Controle das entregas mês a mês, de mar/26 a fev/27
 - Histórico de alterações, consultado pelo painel do Supabase
 - Restauração do backup pelo cadastro (somente administradores)
 - Carteirinha por link fixo (`carteirinha.html`): abre direto pelo QR code de cada beneficiário, sem digitar CPF

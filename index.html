@@ -146,7 +146,7 @@ function telaLogin() {
     } finally { botao.disabled = false; botao.textContent = 'Entrar'; }
   } }, el('label', {}, 'E-mail', email), el('label', {}, 'Senha', senha), botao));
 }
-// ---------- verificação em duas etapas (admins) ----------
+// ---------- verificação em duas etapas ----------
 async function tela2fa() {
   top_.hidden = true;
   ajustarModo();
@@ -195,11 +195,9 @@ async function entrar() {
     eu = await ok(sb.from('perfis').select('*').eq('id', session.user.id).maybeSingle());
     if (!eu || !eu.ativo) { await sb.auth.signOut(); telaLogin(); return aviso('Usuário ainda não liberado. Peça a um administrador.', true); }
     if (eu.papel !== 'admin') { await sb.auth.signOut(); telaLogin(); return aviso('Acesso restrito a administradores.', true); }
-    if (eu.papel === 'admin') {
-      const { data, error } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
-      if (error) throw error;
-      if (data.currentLevel !== 'aal2') return await tela2fa();
-    }
+    const { data, error } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (error) throw error;
+    if (data.currentLevel !== 'aal2') return await tela2fa();
     ir('lista');
   } catch (e) { falha(e); telaLogin(); }
 }
@@ -214,7 +212,7 @@ function menu() {
   const b = (id, t) => el('button', { className: tela === id ? 'on' : '', onclick: () => ir(id) }, t);
   top_.replaceChildren(el('div', { className: 'titulo' }, el('img', { src: 'thumbs/paroquia.jpg', alt: 'Logo da paróquia' }), el('div', {}, el('h1', {}, TITULO),
       el('div', { className: 'boasvindas' }, 'Bem-vindo(a) ', el('strong', {}, eu.email || '')))), el('div', { className: 'navegacao' }, el('nav', { className: 'abas' }, b('lista', 'Cadastros'), b('entregas', 'Entregas'),
-    eu.papel === 'admin' ? b('mesa', 'Mesa') : '', b('senha', 'Meu Acesso')),
+    b('mesa', 'Mesa'), b('senha', 'Meu Acesso')),
     el('button', { className: 'sair', onclick: async () => { if (!podeSair()) return; sessionStorage.removeItem(LINKS); await sb.auth.signOut(); telaLogin(); } }, 'Sair')));
   top_.hidden = false;
   ajustarModo();
@@ -248,7 +246,7 @@ const carregarLista = async () => {
     b.porOrdem = porCpf[b.cpf] || [];
     b.reservas = b.porOrdem.map(r => r.nome).filter(Boolean); // nomes, usados na busca
   }
-  return lista = pessoas;
+  lista = pessoas;
 };
 // busca: ignora acentos e maiúsculas; em números, ignora também pontos, traços e parênteses
 const soNumero = q => /^[\d\s().-]+$/.test(q) && /\d/.test(q);
@@ -291,7 +289,7 @@ async function testarConexao(botao) {
   finally { botao.disabled = false; botao.textContent = 'Testar conexão'; }
 }
 
-// ---------- restaurar backup (somente admin; o banco confere a permissão) ----------
+// ---------- restaurar backup (o banco confere a permissão) ----------
 async function restaurarBackup(botao) {
   botao.disabled = true;
   try {
@@ -495,7 +493,7 @@ async function telaFicha(numero) {
     numero ? secao('🧺 Entrega de cestas', cestas()) : '',
     secao('📝 Entrevista social', grade(ENTREVISTA.map(d => campo(d, entrevista[d[0]], eE)))),
     el('div', { className: 'acoes-ficha' },
-      numero && eu.papel === 'admin' ? el('button', { type: 'button', className: 'excluir', onclick: async () => {
+      numero ? el('button', { type: 'button', className: 'excluir', onclick: async () => {
         if (!confirm(`Excluir definitivamente o cadastro ${b.numero} (${b.nome}), com reservas, entrevista e entregas?`)) return;
         try { await ok(sb.from('beneficiarios').delete().eq('numero', b.numero)); sujo = false; ir('lista'); aviso('Cadastro excluído.'); } catch (e) { falha(e); }
       } }, 'Excluir cadastro') : '', salvar)));
@@ -550,11 +548,11 @@ async function telaEntregas() {
   quadro.scrollLeft = quadro.scrollWidth; // em tela estreita, começa nos meses mais recentes
 }
 
+// ---------- mesa: links temporários (o banco confere a permissão) ----------
 // links gerados nesta aba, para reexibir o QR Code (o banco guarda só o hash)
 const LINKS = 'mesa_links';
 const linksGuardados = () => JSON.parse(sessionStorage.getItem(LINKS) || '{}');
 
-// ---------- mesa: links temporários (somente admin; o banco confere) ----------
 async function telaMesa() {
   const nome = el('input', { type: 'text', required: true, maxLength: 60, placeholder: 'Nome do voluntário', 'aria-label': 'Nome do voluntário' });
   const horas = el('select', { 'aria-label': 'Validade do acesso' }, [2, 4, 8, 12, 24].map(h => el('option', { value: h }, 'Válido por ' + h + ' horas')));
@@ -638,7 +636,7 @@ function telaSenha() {
       el('p', { className: 'centro dica' }, 'A nova senha precisa ter no mínimo 8 caracteres.')),
     el('div', { className: 'box centro' }, el('h2', {}, 'Manutenção'), el('div', { className: 'resumo' },
       el('button', { type: 'button', onclick: ev => testarConexao(ev.target) }, 'Testar conexão'),
-      eu.papel === 'admin' ? el('button', { type: 'button', className: 'x', onclick: ev => restaurarBackup(ev.target) }, 'Restaurar backup') : '')));
+      el('button', { type: 'button', className: 'x', onclick: ev => restaurarBackup(ev.target) }, 'Restaurar backup'))));
 }
 entrar();
 </script>

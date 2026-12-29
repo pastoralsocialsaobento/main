@@ -90,11 +90,6 @@ create table if not exists public.entregas (
   constraint entregas_beneficiario_cpf_fkey FOREIGN KEY (beneficiario_cpf) REFERENCES public.beneficiarios(cpf) ON UPDATE CASCADE ON DELETE CASCADE
 );
 
--- colunas removidas (bancos criados por versões anteriores)
-alter table public.beneficiarios
-  drop column if exists motivo_alteracao, drop column if exists inicio, drop column if exists termino,
-  drop column if exists nota_planilha;
-
 alter sequence public.beneficiarios_numero_seq owned by public.beneficiarios.numero;
 grant usage on sequence public.beneficiarios_numero_seq to authenticated;
 
