@@ -131,7 +131,7 @@ const telaEntrada = form => app.replaceChildren(el('div', { className: 'entrada'
   el('div', { className: 'faixa' }, el('img', { src: 'thumbs/paroquia.jpg', alt: 'Paróquia São Bento do Morumbi' }),
     el('div', {}, el('h1', {}, '📋 Pastoral Social'), el('p', {}, 'Cadastro · Jardim Colombo · em desenvolvimento'))), form));
 function telaLogin() {
-  eu = null; lista = []; sujo = false; top_.hidden = true; ajustarModo();
+  eu = null; lista = []; sujo = false; top_.hidden = true; fecharCestas(); ajustarModo();
   const email = el('input', { type: 'email', required: true, autocomplete: 'username' });
   const senha = el('input', { type: 'password', required: true, autocomplete: 'current-password' });
   const botao = el('button', { className: 'p', type: 'submit' }, 'Entrar');
@@ -232,6 +232,7 @@ const podeSair = () => !sujo || confirm('Há alterações não salvas. Deseja de
 window.addEventListener('beforeunload', e => { if (sujo) e.preventDefault(); });
 async function ir(destino, arg) {
   if (!podeSair()) return;
+  fecharCestas();
   if (tela === 'lista' && destino === 'ficha') {
     const q = app.querySelector('.lista');
     posicao = { pagina: scrollY, topo: q.scrollTop, lado: q.scrollLeft };
@@ -359,7 +360,9 @@ async function telaLista(voltar) {
       el('td', { className: 'tel' }, el('div', {}, destacar(b.telefone, filtro.q))),
       el('td', { className: 'cid' }, b.cid_2026 ? el('div', {}, b.cid_2026) : ''),
       el('td', { className: 'visita' }, seloVisita(VISITA[b.classificacao])),
-      celulaReserva(b, 1, filtro.q), celulaReserva(b, 2, filtro.q))));
+      celulaReserva(b, 1, filtro.q), celulaReserva(b, 2, filtro.q),
+      el('td', { className: 'abrir' }, el('button', { type: 'button', title: 'Entrega de cestas', 'aria-label': 'Entrega de cestas de ' + b.nome,
+        onkeydown: e => e.stopPropagation(), onclick: e => { e.stopPropagation(); abrirCestas(b, e.currentTarget.closest('tr')); } }, '›')))));
   };
   // fechado, o filtro mostra o título; aberto, a primeira escolha é "(Todos)"
   const sel = (campo, rotulo, opcoes = unicos(campo)) => {
@@ -391,7 +394,7 @@ async function telaLista(voltar) {
     )),
     total,
     el('div', { className: 'scroll box lista' }, el('table', { className: 'cartoes lista-c' },
-      el('thead', {}, el('tr', {}, ['Nome', 'Tipo', 'Região', 'Telefone', 'CID', 'Visita', 'Reserva 1', 'Reserva 2'].map(t => el('th', { className: t === 'Tipo' ? 'tipo' : '' }, t)))), corpo)));
+      el('thead', {}, el('tr', {}, ['Nome', 'Tipo', 'Região', 'Telefone', 'CID', 'Visita', 'Reserva 1', 'Reserva 2', ''].map(t => el('th', { className: t === 'Tipo' ? 'tipo' : t ? '' : 'abrir' }, t)))), corpo)));
   desenhar();
   ajustarPar();
   if (voltar) {
@@ -494,18 +497,6 @@ async function telaFicha(numero) {
   const secao = (titulo, ...filhos) => el('details', { className: 'box sec' }, el('summary', {}, titulo), filhos);
   const grade = (...filhos) => el('div', { className: 'grid' }, filhos);
 
-  // entregas: mesmo quadro da tela de entregas, só com este cadastro; grava ao marcar
-  const cestas = () => {
-    const meses = MESES_CICLO, atual = mesAtual(), feitos = new Set(entregas.map(e => e.mes));
-    const classe = m => m === atual ? 'mes-col atual' : 'mes-col';
-    return el('div', { className: 'cestas' }, el('table', { className: 'entregas-m' },
-      el('thead', {}, el('tr', {},
-        meses.map(m => el('th', { className: classe(m) }, MESES[+m.slice(5, 7) - 1] + '/' + m.slice(2, 4))))),
-      el('tbody', {}, el('tr', {},
-        meses.map(m => el('td', { className: classe(m) }, el('input', { type: 'checkbox', checked: feitos.has(m), 'aria-label': 'Entregue em ' + nomeMes(m),
-          onchange: ev => marcar(b.cpf, m, ev.target) })))))));
-  };
-
   // as cestas gravam sozinhas e não contam como alteração pendente
   app.replaceChildren(el('form', { className: 'ficha ' + classeTipo(b.tipo), onsubmit: gravar, oninput: e => { if (e.target.type !== 'checkbox') sujo = true; } },
     el('div', { className: 'capa' },
@@ -529,7 +520,7 @@ async function telaFicha(numero) {
     secao('⚠️ Mesa e observações', grade(campos('alerta_mesa', 'observacoes_internas'))),
     secao('🤝 Reservas', res.map(r => el('div', { className: 'grid reserva' },
       el('label', {}, `Reserva ${r.ordem}`, r.nome), el('label', {}, `CPF da reserva ${r.ordem}`, r.cpf)))),
-    numero ? secao('🧺 Entrega de cestas', cestas()) : '',
+    numero ? secao('🧺 Entrega de cestas', quadroCestas(b.cpf, entregas)) : '',
     secao('📝 Entrevista social', grade(ENTREVISTA.map(d => campo(d, entrevista[d[0]], eE)))),
     el('div', { className: 'acoes-ficha' },
       numero ? el('button', { type: 'button', className: 'excluir', onclick: async () => {
@@ -541,6 +532,39 @@ async function telaFicha(numero) {
   // em tela estreita, o quadro abre nos meses mais recentes
   app.querySelectorAll('.cestas').forEach(q => q.closest('details').addEventListener('toggle', () => q.scrollLeft = q.scrollWidth));
 }
+
+// entregas: mesmo quadro da tela de entregas, só com um cadastro; grava ao marcar
+function quadroCestas(cpf, entregas) {
+  const meses = MESES_CICLO, atual = mesAtual(), feitos = new Set(entregas.map(e => e.mes));
+  const classe = m => m === atual ? 'mes-col atual' : 'mes-col';
+  return el('div', { className: 'cestas' }, el('table', { className: 'entregas-m' },
+    el('thead', {}, el('tr', {},
+      meses.map(m => el('th', { className: classe(m) }, MESES[+m.slice(5, 7) - 1] + '/' + m.slice(2, 4))))),
+    el('tbody', {}, el('tr', {},
+      meses.map(m => el('td', { className: classe(m) }, el('input', { type: 'checkbox', checked: feitos.has(m), 'aria-label': 'Entregue em ' + nomeMes(m),
+        onchange: ev => marcar(cpf, m, ev.target) })))))));
+}
+
+// popup da lista: abre sobre a linha clicada, alinhado à direita
+const fecharCestas = () => document.querySelector('dialog.pop-cestas')?.close();
+async function abrirCestas(b, linha) {
+  let entregas;
+  try { entregas = await ok(sb.from('entregas').select('mes').eq('beneficiario_cpf', b.cpf)); } catch (e) { return falha(e); }
+  if (!linha.isConnected || document.querySelector('dialog.pop-cestas')) return; // a tela mudou enquanto carregava
+  const pop = el('dialog', { className: 'pop-cestas', 'aria-label': 'Entrega de cestas de ' + b.nome, onclose: () => pop.remove(),
+    onclick: e => e.target === pop && pop.close() }, // clique fora do quadro
+    el('div', {}, el('div', { className: 'pop-topo' }, el('b', {}, '🧺 ' + b.nome), el('button', { type: 'button', 'aria-label': 'Fechar', onclick: () => pop.close() }, '✕')),
+      quadroCestas(b.cpf, entregas)));
+  document.body.append(pop);
+  pop.showModal();
+  const r = linha.getBoundingClientRect(), lado = linha.closest('.lista').getBoundingClientRect();
+  pop.style.left = Math.max(8, Math.min(lado.right, document.documentElement.clientWidth - 8) - pop.offsetWidth) + 'px';
+  pop.style.top = Math.max(8, Math.min(r.top + (r.height - pop.offsetHeight) / 2, innerHeight - pop.offsetHeight - 8)) + 'px';
+  const q = pop.querySelector('.cestas'); q.scrollLeft = q.scrollWidth; // em tela estreita, começa nos meses mais recentes
+}
+// se a largura muda, o popup sai do lugar: fecha
+let largura = innerWidth;
+window.addEventListener('resize', () => { if (innerWidth !== largura) fecharCestas(); largura = innerWidth; });
 
 async function marcar(cpf, mes, caixa) {
   caixa.disabled = true;

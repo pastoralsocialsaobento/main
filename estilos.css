@@ -305,6 +305,12 @@
 .pg-cadastro:where(.movel) table.cartoes.lista-c td.visita::before{content:'Visita ';opacity:.6}
 .pg-cadastro:where(.movel) .lista-c :is(.doc,.so-pc),.pg-cadastro:where(.movel) table.cartoes.lista-c td.so-pc{display:none}
 
+/* setinha no fim de cada linha: abre a entrega de cestas */
+.pg-cadastro .lista-c td.abrir button{width:28px;height:28px;min-height:0;padding:0 0 3px;border-radius:50%;font-size:18px;line-height:1}
+.pg-cadastro:where(:not(.movel)) .lista-c td.abrir{position:sticky;right:0;width:1px;padding-left:4px;padding-right:8px;background:#fff}
+.pg-cadastro:where(.movel) table.cartoes.lista-c tr{position:relative;padding-right:44px}
+.pg-cadastro:where(.movel) table.cartoes.lista-c td.abrir{position:absolute;right:8px;top:50%;translate:0 -50%;padding:0}
+
 /* lista: a página não rola; só o conteúdo da tabela (ou dos cartões), como nas entregas */
 @media (min-height:521px){
 .pg-cadastro body:has(.lista){display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
@@ -381,9 +387,18 @@
 .pg-cadastro .cestas .entregas-m{width:100%}
 .pg-cadastro .cestas .entregas-m thead th{position:static}
 
+/* popup de entrega de cestas, sobre a linha da lista */
+.pg-cadastro .pop-cestas{position:fixed;margin:0;padding:0;width:max-content;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);border:1px solid #bbc3cf;border-radius:16px;background:#fff;color:inherit;box-shadow:0 10px 32px #0004}
+.pg-cadastro .pop-cestas::backdrop{background:#0002}
+.pg-cadastro .pop-cestas>div{padding:10px 12px 12px}
+.pg-cadastro .pop-topo{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+.pg-cadastro .pop-topo>b{min-width:0;overflow-wrap:anywhere}
+.pg-cadastro .pop-topo>button{flex:none;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:none}
+
 /* modo escuro das entregas: depois das regras claras, para prevalecer */
 @media (prefers-color-scheme:dark){
-.pg-cadastro .entregas-m thead th,.pg-cadastro .entregas-m .quem{background:#1b2029}
+.pg-cadastro .entregas-m thead th,.pg-cadastro .entregas-m .quem,.pg-cadastro .pop-cestas,.pg-cadastro:where(:not(.movel)) .lista-c td.abrir{background:#1b2029}
+.pg-cadastro .pop-cestas{border-color:#333c4a}
 .pg-cadastro .entregas-m .mes-col.atual{background:#263248}
 .pg-cadastro .entregas-m input[type=checkbox]::after{background:#4a5568}
 .pg-cadastro .entregas-m input[type=checkbox]:checked::after{background:#2e5a34;color:#d9efd9}
