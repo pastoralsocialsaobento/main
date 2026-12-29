@@ -130,7 +130,7 @@ const telaEntrada = form => app.replaceChildren(el('div', { className: 'entrada'
   el('div', { className: 'faixa' }, el('img', { src: 'thumbs/paroquia.jpg', alt: 'Paróquia São Bento do Morumbi' }),
     el('div', {}, el('h1', {}, '📋 Pastoral Social'), el('p', {}, 'Cadastro · Jardim Colombo · em desenvolvimento'))), form));
 function telaLogin() {
-  eu = null; lista = []; sujo = false; top_.hidden = true;
+  eu = null; lista = []; sujo = false; top_.hidden = true; ajustarModo();
   const email = el('input', { type: 'email', required: true, autocomplete: 'username' });
   const senha = el('input', { type: 'password', required: true, autocomplete: 'current-password' });
   const botao = el('button', { className: 'p', type: 'submit' }, 'Entrar');
@@ -149,6 +149,7 @@ function telaLogin() {
 // ---------- verificação em duas etapas (admins) ----------
 async function tela2fa() {
   top_.hidden = true;
+  ajustarModo();
   const { data: fatores, error } = await sb.auth.mfa.listFactors();
   if (error) throw error;
   let id = fatores.totp[0]?.id;
@@ -194,6 +195,11 @@ async function entrar() {
 }
 // encerra a sessão confiada quando o prazo acaba, mesmo com a página aberta
 setInterval(() => { if (eu && vencido()) entrar(); }, 60000);
+// modo celular/computador: a lista de cadastros troca em 860 px; as demais telas, em 700 px
+function ajustarModo() {
+  document.documentElement.classList.toggle('movel', innerWidth <= (!top_.hidden && tela === 'lista' ? 860 : 700));
+}
+window.addEventListener('resize', ajustarModo); // antes dos outros ajustes, que medem o resultado
 function menu() {
   const b = (id, t) => el('button', { className: tela === id ? 'on' : '', onclick: () => ir(id) }, t);
   top_.replaceChildren(el('div', { className: 'titulo' }, el('img', { src: 'thumbs/paroquia.jpg', alt: 'Logo da paróquia' }), el('div', {}, el('h1', {}, TITULO),
@@ -201,6 +207,7 @@ function menu() {
     eu.papel === 'admin' ? b('mesa', 'Mesa') : '', b('senha', 'Meu Acesso')),
     el('button', { className: 'sair', onclick: async () => { if (!podeSair()) return; sessionStorage.removeItem(LINKS); await sb.auth.signOut(); telaLogin(); } }, 'Sair')));
   top_.hidden = false;
+  ajustarModo();
   ajustarTopo();
 }
 // centraliza o topo somente quando as abas e o Sair não cabem ao lado do título
