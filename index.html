@@ -54,7 +54,8 @@ function confiarNavegador() {
 const sb = supabase.createClient(URL_BANCO, CHAVE, { auth: { storage: armazem } });
 let eu = null, lista = [], tela = 'lista', sujo = false;
 let reabrir = null; // sessões abertas da ficha, para manter depois de salvar
-const filtro = { q: '', status: '', regiao: '', tipo: '', alerta: false };
+let posicao = null; // rolagem da lista ao abrir uma ficha
+const filtro = { q: '', status: '', regiao: '', tipo: '', cid: '', visita: '', alerta: false };
 
 // ---------- utilidades (os dados entram sempre como texto, nunca como HTML) ----------
 function el(tag, props = {}, ...filhos) {
@@ -231,6 +232,12 @@ const podeSair = () => !sujo || confirm('Há alterações não salvas. Deseja de
 window.addEventListener('beforeunload', e => { if (sujo) e.preventDefault(); });
 async function ir(destino, arg) {
   if (!podeSair()) return;
+  if (tela === 'lista' && destino === 'ficha') {
+    const q = app.querySelector('.lista');
+    posicao = { pagina: scrollY, topo: q.scrollTop, lado: q.scrollLeft };
+  }
+  // saindo da ficha, a lista volta como estava, sem buscar tudo de novo
+  if (tela === 'ficha' && destino === 'lista') arg = posicao;
   sujo = false; tela = destino; menu(); app.replaceChildren(el('p', {}, 'Carregando…'));
   try {
     await ({ lista: telaLista, ficha: telaFicha, entregas: telaEntregas, senha: telaSenha, mesa: telaMesa })[destino](arg);
@@ -330,12 +337,15 @@ function celulaReserva(b, ordem, q) {
 }
 
 // ---------- lista de cadastros ----------
-async function telaLista() {
-  await carregarLista();
+const VISITA = { 'Necessário Visitação': 'Pendente', 'Visitado': 'Visitado' }; // conforme a Classificação
+const seloVisita = v => v ? el('span', { className: v === 'Visitado' ? 'tag uso' : 'tag' }, v) : '';
+async function telaLista(voltar) {
+  if (!voltar) await carregarLista();
   const corpo = el('tbody'), total = el('p', { className: 'total' });
   const desenhar = () => {
     const r = lista.filter(b => casa(b, filtro.q) && (!filtro.status || b.status === filtro.status)
-      && (!filtro.regiao || b.regiao === filtro.regiao) && (!filtro.tipo || b.tipo === filtro.tipo) && (!filtro.alerta || b.alerta_mesa));
+      && (!filtro.regiao || b.regiao === filtro.regiao) && (!filtro.tipo || b.tipo === filtro.tipo) && (!filtro.alerta || b.alerta_mesa)
+      && (!filtro.cid || (filtro.cid === 'OK') === !!b.cid_2026?.trim()) && (!filtro.visita || VISITA[b.classificacao] === filtro.visita));
     total.textContent = r.length + ' cadastro(s)';
     corpo.replaceChildren(...r.map(b => el('tr', { className: 'click ' + classeTipo(b.tipo) + (b.status === 'Inativo' ? ' inativo' : ''), tabIndex: 0, onclick: () => ir('ficha', b.numero),
       onkeydown: e => e.key === 'Enter' && ir('ficha', b.numero) },
@@ -345,22 +355,29 @@ async function telaLista() {
       el('td', { className: 'tipo' }, seloTipo(b.tipo)),
       el('td', { className: 'cpf so-cel' }, destacar(fmtCpf(b.cpf), filtro.q)), el('td', { className: 'regiao' }, seloRegiao(b.regiao)),
       el('td', { className: 'tel' }, el('div', {}, destacar(b.telefone, filtro.q))),
+      el('td', { className: 'cid' }, b.cid_2026 ? el('div', {}, b.cid_2026) : ''),
+      el('td', { className: 'visita' }, seloVisita(VISITA[b.classificacao])),
       celulaReserva(b, 1, filtro.q), celulaReserva(b, 2, filtro.q))));
   };
-  const sel = (campo, rotulo) => el('select', { onchange: e => { filtro[campo] = e.target.value; desenhar(); } },
-    el('option', { value: '' }, rotulo), unicos(campo).map(v => el('option', { value: v, selected: filtro[campo] === v }, v)));
+  const sel = (campo, rotulo, opcoes = unicos(campo)) => el('select', { onchange: e => { filtro[campo] = e.target.value; desenhar(); } },
+    el('option', { value: '' }, rotulo), opcoes.map(v => el('option', { value: v, selected: filtro[campo] === v }, v)));
   app.replaceChildren(
     el('div', { className: 'painel' }, el('div', { className: 'bar filtros' },
       el('input', { type: 'search', placeholder: 'Buscar nome, CPF, número ou telefone', value: filtro.q, size: 32, oninput: e => { filtro.q = e.target.value; desenhar(); } }),
       sel('status', 'Status'), sel('regiao', 'Região'), sel('tipo', 'Tipo'),
+      sel('cid', 'CID', ['OK', 'Vazio']), sel('visita', 'Visita', Object.values(VISITA)),
       el('div', { className: 'par' }, el('label', { className: 'c' }, el('input', { type: 'checkbox', checked: filtro.alerta, onchange: e => { filtro.alerta = e.target.checked; desenhar(); } }), 'Alerta de mesa'),
       el('button', { className: 'p novo', onclick: () => ir('ficha', null) }, 'Novo cadastro')),
     )),
     total,
     el('div', { className: 'scroll box lista' }, el('table', { className: 'cartoes lista-c' },
-      el('thead', {}, el('tr', {}, ['Nome', 'Tipo', 'Região', 'Telefone', 'Reserva 1', 'Reserva 2'].map(t => el('th', { className: t === 'Tipo' ? 'tipo' : '' }, t)))), corpo)));
+      el('thead', {}, el('tr', {}, ['Nome', 'Tipo', 'Região', 'Telefone', 'CID', 'Visita', 'Reserva 1', 'Reserva 2'].map(t => el('th', { className: t === 'Tipo' ? 'tipo' : '' }, t)))), corpo)));
   desenhar();
   ajustarPar();
+  if (voltar) {
+    const q = app.querySelector('.lista');
+    q.scrollTop = voltar.topo; q.scrollLeft = voltar.lado; scrollTo(0, voltar.pagina);
+  }
 }
 // centraliza "Alerta de mesa" + "Novo cadastro" quando não cabem na linha da busca
 function ajustarPar() {
@@ -474,9 +491,11 @@ async function telaFicha(numero) {
     el('div', { className: 'capa' },
       el('div', { className: 'topo-ficha' },
         el('button', { type: 'button', className: 'voltar', onclick: () => ir('lista') }, '← Voltar'),
-        numero ? el('div', { className: 'alterado' }, el('span', {}, 'Última alteração: '),
-          el('span', {}, dataHora(b.ultima_alteracao) || '—'), el('span', {}, 'por ' + (b.alterado_por || '—'))) : ''),
-      el('p', {}, numero ? 'N.º ' + b.numero : 'Cadastro'),
+        // sem última alteração, o número sobe para o lugar dela
+        b.ultima_alteracao ? el('div', { className: 'alterado' }, el('span', {}, 'Última alteração: '),
+          el('span', {}, dataHora(b.ultima_alteracao)), el('span', {}, 'por ' + (b.alterado_por || '—')))
+          : el('p', { className: 'no-topo' }, numero ? 'N.º ' + b.numero : 'Cadastro')),
+      b.ultima_alteracao ? el('p', {}, 'N.º ' + b.numero) : '',
       el('h2', {}, numero ? b.nome || '' : 'Novo cadastro'),
       numero ? el('div', { className: 'selos' }, seloTipo(b.tipo),
         b.status ? el('span', { className: 'selo ' + (b.status === 'Ativo' ? 'ativo' : 'inativo') }, b.status) : '',
@@ -495,7 +514,7 @@ async function telaFicha(numero) {
     el('div', { className: 'acoes-ficha' },
       numero ? el('button', { type: 'button', className: 'excluir', onclick: async () => {
         if (!confirm(`Excluir definitivamente o cadastro ${b.numero} (${b.nome}), com reservas, entrevista e entregas?`)) return;
-        try { await ok(sb.from('beneficiarios').delete().eq('numero', b.numero)); sujo = false; ir('lista'); aviso('Cadastro excluído.'); } catch (e) { falha(e); }
+        try { await ok(sb.from('beneficiarios').delete().eq('numero', b.numero)); lista = lista.filter(x => x.numero !== b.numero); sujo = false; ir('lista'); aviso('Cadastro excluído.'); } catch (e) { falha(e); }
       } }, 'Excluir cadastro') : '', salvar)));
   app.querySelectorAll('details').forEach((d, i) => d.open = reabrir ? !!reabrir[i] : !numero && i === 0);
   reabrir = null;
@@ -595,7 +614,7 @@ async function telaMesa() {
       try { await navigator.clipboard.writeText(link); aviso('Link copiado.'); } catch { campo.select(); aviso('Selecione e copie o link.', true); }
     } }, el('img', { src: ICONE_COPIAR, alt: '', width: 20, height: 20 }));
     novo.replaceChildren(el('div', { className: 'box convite' }, el('h2', {}, 'Link de ' + quem),
-      el('p', {}, 'Mostre o código só para essa pessoa. Ele funciona uma vez. Para ver de novo, toque no nome em Acessos ativos.'),
+      el('p', {}, 'Mostre o código só para essa pessoa. Ele funciona uma vez.'),
       el('img', { src: qr.createDataURL(6, 12), alt: 'Código QR do link de acesso' }),
       el('div', { className: 'link' }, copiar, campo)));
   };

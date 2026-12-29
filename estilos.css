@@ -103,28 +103,27 @@
 .pg-cadastro .bar.filtros>input[type=search],.pg-cadastro .bar.mes>input[type=search]{border:0;padding:0 16px;background:#e6eaf0}
 .pg-cadastro .bar.filtros>select{border-radius:0;border-width:1px 0 1px 1px;text-align:center}
 .pg-cadastro .bar.filtros>select:nth-of-type(1){border-radius:10px 0 0 10px}
-.pg-cadastro .bar.filtros>select:nth-of-type(3){border-radius:0 10px 10px 0;border-right-width:1px}
+.pg-cadastro .bar.filtros>select:last-of-type{border-radius:0 10px 10px 0;border-right-width:1px}
 
 /* ---------- barra centralizada (Entregas, Mesa e Meu Acesso) ---------- */
 .pg-cadastro .bar.mes{justify-content:center;gap:10px}
 .pg-cadastro .bar.mes>input[type=search]{flex:0 1 340px;height:38px;border-radius:19px}
 
 /* ---------- computador ---------- */
-@media (min-width:701px){
-.pg-cadastro .navegacao{margin-left:12px}
+/* vale fora do modo celular (e não por largura: na lista o celular vai até 860px) */
+.pg-cadastro:where(:not(.movel)) .navegacao{margin-left:12px}
 /* classe posta por ajustarTopo() quando as abas não cabem ao lado do título */
-.pg-cadastro header.quebrou{justify-content:center}
-.pg-cadastro header.quebrou>.titulo{margin:0;justify-content:center;text-align:center}
-.pg-cadastro header.quebrou>.navegacao{margin-left:0}
-.pg-cadastro .bar.filtros{gap:10px 0}
-.pg-cadastro .bar.filtros>input[type=search]{flex:1 1 240px;min-width:0;height:38px;border-radius:19px;margin-right:12px}
-.pg-cadastro .bar.filtros>select{width:120px;height:38px}
-.pg-cadastro .par{gap:8px 16px;margin-left:16px}
+.pg-cadastro:where(:not(.movel)) header.quebrou{justify-content:center}
+.pg-cadastro:where(:not(.movel)) header.quebrou>.titulo{margin:0;justify-content:center;text-align:center}
+.pg-cadastro:where(:not(.movel)) header.quebrou>.navegacao{margin-left:0}
+.pg-cadastro:where(:not(.movel)) .bar.filtros{gap:10px 0}
+.pg-cadastro:where(:not(.movel)) .bar.filtros>input[type=search]{flex:1 1 240px;min-width:0;height:38px;border-radius:19px;margin-right:12px}
+.pg-cadastro:where(:not(.movel)) .bar.filtros>select{width:74px;height:38px;padding:0 4px;font-size:13px}
+.pg-cadastro:where(:not(.movel)) .par{gap:8px 16px;margin-left:16px}
 /* classe posta por ajustarPar() quando o par não cabe na linha da busca */
-.pg-cadastro .par.quebrou{flex:1 0 100%;margin:10px 0 0}
-.pg-cadastro .par>label.c input{cursor:pointer}
-.pg-cadastro .par>.novo{padding:0 16px;height:34px;border-radius:17px}
-}
+.pg-cadastro:where(:not(.movel)) .par.quebrou{flex:1 0 100%;margin:10px 0 0}
+.pg-cadastro:where(:not(.movel)) .par>label.c input{cursor:pointer}
+.pg-cadastro:where(:not(.movel)) .par>.novo{padding:0 16px;height:34px;border-radius:17px}
 
 /* ---------- celular ---------- */
 /* modo celular (classe "movel", definida no index.html) */
@@ -158,7 +157,10 @@
 .pg-cadastro:where(.movel) .bar.filtros>input[type=search]{-webkit-appearance:none;appearance:none;grid-area:1/1/2/7;height:42px;border-radius:21px;font-size:13px}
 .pg-cadastro:where(.movel) .bar.filtros>input[type=search]::placeholder{font-size:13px}
 .pg-cadastro:where(.movel) .bar.filtros>select{grid-row:2;grid-column:span 2;width:100%;min-width:0;font-size:13px}
-.pg-cadastro:where(.movel) .par{grid-area:3/1/4/7;gap:8px 20px}
+.pg-cadastro:where(.movel) .bar.filtros>select:nth-of-type(n+4){grid-row:3;grid-column:span 3}
+.pg-cadastro:where(.movel) .bar.filtros>select:nth-of-type(3){border-radius:0 10px 10px 0;border-right-width:1px}
+.pg-cadastro:where(.movel) .bar.filtros>select:nth-of-type(4){border-radius:10px 0 0 10px}
+.pg-cadastro:where(.movel) .par{grid-area:4/1/5/7;gap:8px 20px}
 .pg-cadastro:where(.movel) .par>label.c{font-size:13px}
 .pg-cadastro:where(.movel) .par>label.c input{min-height:0}
 .pg-cadastro:where(.movel) .par>.novo{font-size:13px;padding:0 16px;height:32px;min-height:32px;border-radius:16px}
@@ -268,22 +270,23 @@
 .pg-cadastro :is(.lista-c,.entregas-m) .doc{font-size:12px;opacity:.7}
 .pg-cadastro .lista-c .num{opacity:.6;font-variant-numeric:tabular-nums}
 .pg-cadastro .lista-c .cpf{white-space:nowrap}
-.pg-cadastro .lista-c tr.inativo td:is(.num,.pessoa,.cpf,.tel,.so-pc){opacity:.6}
+.pg-cadastro .lista-c tr.inativo td:is(.num,.pessoa,.cpf,.tel,.cid,.visita,.so-pc){opacity:.6}
 .pg-cadastro .total{margin:10px 4px 6px;font-size:12px;opacity:.65}
 .pg-cadastro .alerta-nome{margin-top:2px;font-size:12px;font-weight:400;color:#a3342e}
 .pg-cadastro .painel>.bar{margin:0}
-@media (min-width:701px){
-.pg-cadastro .box.lista{padding:0;border-radius:16px}
-.pg-cadastro .lista-c th{font-size:12px;text-transform:uppercase;color:#667085;padding:12px 8px}
-.pg-cadastro .lista-c th:first-child,.pg-cadastro .lista-c td.pessoa{padding-left:16px}
-.pg-cadastro .lista-c :is(th,td).tipo{text-align:center}
+.pg-cadastro:where(:not(.movel)) .box.lista{padding:0;border-radius:16px}
+.pg-cadastro:where(:not(.movel)) .lista-c th{font-size:12px;text-transform:uppercase;color:#667085;padding:12px 8px}
+.pg-cadastro:where(:not(.movel)) .lista-c th:first-child,.pg-cadastro:where(:not(.movel)) .lista-c td.pessoa{padding-left:16px}
+.pg-cadastro:where(:not(.movel)) .lista-c :is(th,td).tipo{text-align:center}
 /* larguras automáticas, conforme o conteúdo */
-.pg-cadastro .lista-c .so-cel{display:none}
+.pg-cadastro:where(:not(.movel)) .lista-c .so-cel{display:none}
 /* telefone: largura de um número normal; anotações longas quebram dentro da célula */
-.pg-cadastro .lista-c td.tel>div{width:9.5rem;overflow-wrap:anywhere}
-.pg-cadastro .lista-c .pessoa .doc{white-space:nowrap}
-.pg-cadastro .lista-c tr:last-child td{border-bottom:0}
-}
+.pg-cadastro:where(:not(.movel)) .lista-c td.tel>div{width:9.5rem;overflow-wrap:anywhere}
+/* CID: largura fixa para três códigos por linha; o restante quebra */
+.pg-cadastro:where(:not(.movel)) .lista-c td.cid{width:1px}
+.pg-cadastro:where(:not(.movel)) .lista-c td.cid>div{width:7.5em;font-size:13px;overflow-wrap:anywhere}
+.pg-cadastro:where(:not(.movel)) .lista-c .pessoa .doc{white-space:nowrap}
+.pg-cadastro:where(:not(.movel)) .lista-c tr:last-child td{border-bottom:0}
 
 .pg-cadastro:where(.movel) table.cartoes.lista-c tr{grid-template-columns:auto 1fr auto;gap:5px 10px;align-items:center;border-radius:14px}
 .pg-cadastro:where(.movel) table.cartoes.lista-c td.num{grid-area:1/1;font-size:12px}
@@ -294,6 +297,10 @@
 .pg-cadastro:where(.movel) table.cartoes.lista-c td.tel{grid-area:3/3;justify-self:end}
 .pg-cadastro:where(.movel) .lista-c td.tel>div{max-width:9.5rem;overflow-wrap:anywhere;text-align:right}
 .pg-cadastro:where(.movel) table.cartoes.lista-c td.regiao{grid-area:1/2;justify-self:start}
+.pg-cadastro:where(.movel) table.cartoes.lista-c td.cid{grid-area:4/1/5/3;font-size:12px}
+.pg-cadastro:where(.movel) table.cartoes.lista-c td.cid>div::before{content:'CID ';opacity:.6}
+.pg-cadastro:where(.movel) table.cartoes.lista-c td.visita{grid-area:4/3;justify-self:end;font-size:12px}
+.pg-cadastro:where(.movel) table.cartoes.lista-c td.visita::before{content:'Visita ';opacity:.6}
 .pg-cadastro:where(.movel) .lista-c :is(.doc,.so-pc),.pg-cadastro:where(.movel) table.cartoes.lista-c td.so-pc{display:none}
 
 /* lista: a página não rola; só o conteúdo da tabela (ou dos cartões), como nas entregas */
@@ -305,12 +312,22 @@
 .pg-cadastro main>.scroll.box.lista{flex:1;min-height:0;overflow:auto;margin-bottom:0;overscroll-behavior:contain}
 .pg-cadastro .lista-c thead th{position:sticky;top:0;z-index:1;background:#fff;box-shadow:inset 0 -1px #e5e8ee}
 }
+/* janela estreita no computador: menos folga entre as colunas, para caberem todas */
+@media (max-width:1000px){
+.pg-cadastro:where(:not(.movel)) .lista-c :is(th,td){padding-left:5px;padding-right:5px}
+.pg-cadastro:where(:not(.movel)) .lista-c :is(th:first-child,td.pessoa){padding-left:12px}
+.pg-cadastro:where(:not(.movel)) .lista-c{font-size:14px}
+.pg-cadastro:where(:not(.movel)) .lista-c td.tel>div{width:7rem}
+.pg-cadastro:where(:not(.movel)) .lista-c .selo{padding:2px 7px}
+.pg-cadastro:where(:not(.movel)) .lista-c .cor{padding:1px 5px}
+}
 @media (min-height:521px) and (prefers-color-scheme:dark){
 .pg-cadastro .lista-c thead th{background:#1b2029;box-shadow:inset 0 -1px #333c4a}
 }
 
 /* ---------- ficha ---------- */
 .pg-cadastro .ficha{max-width:860px;margin:0 auto}
+.pg-cadastro .topo-ficha>.no-topo{grid-column:2;margin:0;font-size:13px;opacity:.85}
 .pg-cadastro .capa{background:linear-gradient(135deg,var(--c1),var(--c2));color:var(--sobre);border-radius:16px;padding:18px 22px;margin-bottom:14px;text-align:center}
 .pg-cadastro .topo-ficha{display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(0,1fr);align-items:center;column-gap:10px;margin-bottom:8px}
 .pg-cadastro .alterado>span:last-child::before{content:' · '}
