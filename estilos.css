@@ -102,11 +102,9 @@
 .pg-cadastro .par>label.c input:checked{background:radial-gradient(circle 8px at 24px 10px,#fff 98%,transparent) #2e7d32}
 .pg-cadastro .bar.filtros>input[type=search],.pg-cadastro .bar.mes>input[type=search]{border:0;padding:0 16px;background:#e6eaf0}
 .pg-cadastro .bar.filtros>select{border-radius:0;border-width:1px 0 1px 1px;text-align:center}
-/* o título do filtro (opção vazia) em negrito; o valor escolhido, não */
-.pg-cadastro .bar.filtros>select:has(>option:first-child:checked){font-weight:700}
-.pg-cadastro .bar.filtros option{font-weight:400}
 .pg-cadastro .bar.filtros>select:nth-of-type(1){border-radius:10px 0 0 10px}
 .pg-cadastro .bar.filtros>select:last-of-type{border-radius:0 10px 10px 0;border-right-width:1px}
+.pg-cadastro .bar.filtros>button.limpar{display:flex;flex:none;align-items:center;justify-content:center;width:34px;height:34px;min-height:34px;margin-left:6px;padding:0;border:0;border-radius:17px;background:#e6eaf0}
 
 /* ---------- barra centralizada (Entregas, Mesa e Meu Acesso) ---------- */
 .pg-cadastro .bar.mes{justify-content:center;gap:10px}
@@ -120,7 +118,7 @@
 .pg-cadastro:where(:not(.movel)) header.quebrou>.titulo{margin:0;justify-content:center;text-align:center}
 .pg-cadastro:where(:not(.movel)) header.quebrou>.navegacao{margin-left:0}
 .pg-cadastro:where(:not(.movel)) .bar.filtros{gap:10px 0}
-.pg-cadastro:where(:not(.movel)) .bar.filtros>input[type=search]{flex:1 1 240px;min-width:0;height:38px;border-radius:19px;margin-right:12px}
+.pg-cadastro:where(:not(.movel)) .bar.filtros>input[type=search]{flex:1 1 160px;min-width:0;height:38px;border-radius:19px;margin-right:12px}
 .pg-cadastro:where(:not(.movel)) .bar.filtros>select{width:74px;height:38px;padding:0 4px;font-size:13px}
 .pg-cadastro:where(:not(.movel)) .par{gap:8px 16px;margin-left:16px}
 /* classe posta por ajustarPar() quando o par não cabe na linha da busca */
@@ -156,14 +154,15 @@
 .pg-cadastro:where(.movel) .navegacao>.abas>button{flex:1 1 auto;height:32px;min-height:32px;white-space:nowrap;padding-left:5px;padding-right:5px}
 .pg-cadastro:where(.movel) header button.sair{height:32px;min-height:32px;padding:0 12px}
 
-.pg-cadastro:where(.movel) .bar.filtros{display:grid;grid-template-columns:repeat(6,1fr);gap:8px 0;margin-bottom:8px}
-.pg-cadastro:where(.movel) .bar.filtros>input[type=search]{-webkit-appearance:none;appearance:none;grid-area:1/1/2/7;height:42px;border-radius:21px;font-size:13px}
+/* busca e dois filtros em cima; três filtros e o botão de remover embaixo, todos os filtros da mesma largura */
+.pg-cadastro:where(.movel) .bar.filtros{gap:8px 0;margin-bottom:8px}
+.pg-cadastro:where(.movel) .bar.filtros>input[type=search]{-webkit-appearance:none;appearance:none;flex:1 1 calc(33.333% + 21px);min-width:0;margin-right:6px;padding:0 12px;border-radius:19px;font-size:13px}
 .pg-cadastro:where(.movel) .bar.filtros>input[type=search]::placeholder{font-size:13px}
-.pg-cadastro:where(.movel) .bar.filtros>select{grid-row:2;grid-column:span 2;width:100%;min-width:0;font-size:13px}
-.pg-cadastro:where(.movel) .bar.filtros>select:nth-of-type(n+4){grid-row:3;grid-column:span 3}
-.pg-cadastro:where(.movel) .bar.filtros>select:nth-of-type(3){border-radius:0 10px 10px 0;border-right-width:1px}
-.pg-cadastro:where(.movel) .bar.filtros>select:nth-of-type(4){border-radius:10px 0 0 10px}
-.pg-cadastro:where(.movel) .par{grid-area:4/1/5/7;gap:8px 20px}
+.pg-cadastro:where(.movel) .bar.filtros>select{flex:0 0 calc(33.333% - 14px);min-width:0;padding:0 4px;font-size:13px}
+.pg-cadastro:where(.movel) .bar.filtros>select:nth-of-type(2){border-radius:0 10px 10px 0;border-right-width:1px}
+.pg-cadastro:where(.movel) .bar.filtros>select:nth-of-type(3){border-radius:10px 0 0 10px}
+.pg-cadastro:where(.movel) .bar.filtros>button.limpar{width:36px;height:36px;min-height:36px}
+.pg-cadastro:where(.movel) .par{flex:1 0 100%;gap:8px 20px}
 .pg-cadastro:where(.movel) .par>label.c{font-size:13px}
 .pg-cadastro:where(.movel) .par>label.c input{min-height:0}
 .pg-cadastro:where(.movel) .par>.novo{font-size:13px;padding:0 16px;height:32px;min-height:32px;border-radius:16px}

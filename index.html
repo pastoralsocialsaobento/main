@@ -337,6 +337,8 @@ function celulaReserva(b, ordem, q) {
 }
 
 // ---------- lista de cadastros ----------
+// ícone de "remover filtros" (funil com um x)
+const ICONE_LIMPAR = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#6b7789" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8v6l-4-2v-4z"/><path d="m16 16 5 5m0-5-5 5"/></svg>');
 const VISITA = { 'Necessário Visitação': 'Pendente', 'Visitado': 'Visitado' }; // conforme a Classificação
 const seloVisita = v => v ? el('span', { className: v === 'Visitado' ? 'tag uso' : 'tag' }, v) : '';
 async function telaLista(voltar) {
@@ -359,13 +361,31 @@ async function telaLista(voltar) {
       el('td', { className: 'visita' }, seloVisita(VISITA[b.classificacao])),
       celulaReserva(b, 1, filtro.q), celulaReserva(b, 2, filtro.q))));
   };
-  const sel = (campo, rotulo, opcoes = unicos(campo)) => el('select', { onchange: e => { filtro[campo] = e.target.value; desenhar(); } },
-    el('option', { value: '' }, rotulo), opcoes.map(v => el('option', { value: v, selected: filtro[campo] === v }, v)));
+  // fechado, o filtro mostra o título; aberto, a primeira escolha é "(Todos)"
+  const sel = (campo, rotulo, opcoes = unicos(campo)) => {
+    const s = el('select', { 'aria-label': rotulo, onchange: () => {
+      if (s.value === '*') s.selectedIndex = 0;
+      filtro[campo] = s.value; desenhar();
+    } }, el('option', { value: '', hidden: true, disabled: true }, rotulo), el('option', { value: '*' }, '(Todos)'),
+      opcoes.map(v => el('option', { value: v }, v)));
+    s.selectedIndex = 0;
+    if (filtro[campo]) s.value = filtro[campo];
+    return s;
+  };
+  const limpar = () => {
+    Object.assign(filtro, { q: '', status: '', regiao: '', tipo: '', cid: '', visita: '', alerta: false });
+    app.querySelector('.filtros>input').value = '';
+    app.querySelectorAll('.filtros>select').forEach(s => s.selectedIndex = 0);
+    app.querySelector('.par input').checked = false;
+    desenhar();
+  };
   app.replaceChildren(
     el('div', { className: 'painel' }, el('div', { className: 'bar filtros' },
       el('input', { type: 'search', placeholder: 'Buscar nome, CPF, número ou telefone', value: filtro.q, size: 32, oninput: e => { filtro.q = e.target.value; desenhar(); } }),
       sel('status', 'Status'), sel('regiao', 'Região'), sel('tipo', 'Tipo'),
       sel('cid', 'CID', ['OK', 'Vazio']), sel('visita', 'Visita', Object.values(VISITA)),
+      el('button', { type: 'button', className: 'limpar', title: 'Remover todos os filtros', 'aria-label': 'Remover todos os filtros', onclick: limpar },
+        el('img', { src: ICONE_LIMPAR, alt: '', width: 20, height: 20 })),
       el('div', { className: 'par' }, el('label', { className: 'c' }, el('input', { type: 'checkbox', checked: filtro.alerta, onchange: e => { filtro.alerta = e.target.checked; desenhar(); } }), 'Alerta de mesa'),
       el('button', { className: 'p novo', onclick: () => ir('ficha', null) }, 'Novo cadastro')),
     )),
