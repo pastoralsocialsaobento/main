@@ -1,6 +1,6 @@
 /* Estilos de todas as páginas. Cada página marca o <html> com uma classe, e suas regras ficam restritas a ela:
    .pg-cadastro (index.html), .pg-carteirinha (carteirinha.html e tools/carteirinhas.html) e .pg-mesa (mesa.html, junto com .pg-carteirinha).
-   Celular: até 860px na lista de cadastros, 700px nas demais telas do cadastro e 600px na carteirinha. As cores seguem o modo claro/escuro do aparelho. */
+   Celular: até 700px no cadastro e 600px na carteirinha. As cores seguem o modo claro/escuro do aparelho. */
 
 /* ---------- comum ---------- */
 *{box-sizing:border-box}
@@ -111,7 +111,7 @@
 .pg-cadastro .bar.mes>input[type=search]{flex:0 1 340px;height:38px;border-radius:19px}
 
 /* ---------- computador ---------- */
-/* vale fora do modo celular (e não por largura: na lista o celular vai até 860px) */
+/* vale fora do modo celular */
 .pg-cadastro:where(:not(.movel)) .navegacao{margin-left:12px}
 /* classe posta por ajustarTopo() quando as abas não cabem ao lado do título */
 .pg-cadastro:where(:not(.movel)) header.quebrou{justify-content:center}
@@ -154,15 +154,15 @@
 .pg-cadastro:where(.movel) .navegacao>.abas>button{flex:1 1 auto;height:32px;min-height:32px;white-space:nowrap;padding-left:5px;padding-right:5px}
 .pg-cadastro:where(.movel) header button.sair{height:32px;min-height:32px;padding:0 12px}
 
-/* busca e dois filtros em cima; três filtros e o botão de remover embaixo, todos os filtros da mesma largura */
-.pg-cadastro:where(.movel) .bar.filtros{gap:8px 0;margin-bottom:8px}
-.pg-cadastro:where(.movel) .bar.filtros>input[type=search]{-webkit-appearance:none;appearance:none;flex:1 1 calc(33.333% + 21px);min-width:0;margin-right:6px;padding:0 12px;border-radius:19px;font-size:13px}
+/* busca e dois filtros em cima; três filtros, o botão de remover e, se couber, o alerta e o Novo cadastro embaixo, centralizados. Filtros com 74px; a busca ocupa o resto da linha */
+.pg-cadastro:where(.movel) .bar.filtros{justify-content:center;gap:8px 0;margin-bottom:8px}
+.pg-cadastro:where(.movel) .bar.filtros>input[type=search]{-webkit-appearance:none;appearance:none;flex:1 1 calc(100% - 154px);min-width:0;margin-right:6px;padding:0 12px;border-radius:19px;font-size:13px}
 .pg-cadastro:where(.movel) .bar.filtros>input[type=search]::placeholder{font-size:13px}
-.pg-cadastro:where(.movel) .bar.filtros>select{flex:0 0 calc(33.333% - 14px);min-width:0;padding:0 4px;font-size:13px}
+.pg-cadastro:where(.movel) .bar.filtros>select{flex:0 0 74px;min-width:0;padding:0 4px;font-size:13px}
 .pg-cadastro:where(.movel) .bar.filtros>select:nth-of-type(2){border-radius:0 10px 10px 0;border-right-width:1px}
 .pg-cadastro:where(.movel) .bar.filtros>select:nth-of-type(3){border-radius:10px 0 0 10px}
 .pg-cadastro:where(.movel) .bar.filtros>button.limpar{width:36px;height:36px;min-height:36px}
-.pg-cadastro:where(.movel) .par{flex:1 0 100%;gap:8px 20px}
+.pg-cadastro:where(.movel) .par{flex:0 0 auto;gap:8px 20px;margin:0 8px}
 .pg-cadastro:where(.movel) .par>label.c{font-size:13px}
 .pg-cadastro:where(.movel) .par>label.c input{min-height:0}
 .pg-cadastro:where(.movel) .par>.novo{font-size:13px;padding:0 16px;height:32px;min-height:32px;border-radius:16px}

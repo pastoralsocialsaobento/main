@@ -204,9 +204,9 @@ async function entrar() {
 }
 // encerra a sessão confiada quando o prazo acaba, mesmo com a página aberta
 setInterval(() => { if (eu && vencido()) entrar(); }, 60000);
-// modo celular/computador: a lista de cadastros troca em 860 px; as demais telas, em 700 px
+// modo celular/computador: todas as telas trocam em 700 px
 function ajustarModo() {
-  document.documentElement.classList.toggle('movel', innerWidth <= (!top_.hidden && tela === 'lista' ? 860 : 700));
+  document.documentElement.classList.toggle('movel', innerWidth <= 700);
 }
 window.addEventListener('resize', ajustarModo); // antes dos outros ajustes, que medem o resultado
 function menu() {
