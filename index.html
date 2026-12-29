@@ -164,18 +164,28 @@ async function tela2fa() {
       el('img', { src: data.totp.qr_code, alt: 'Código QR', width: 200, height: 200 }),
       el('p', { className: 'chave' }, 'No próprio celular? Digite esta chave no aplicativo: ' + data.totp.secret));
   }
-  const codigo = el('input', { required: true, inputMode: 'numeric', autocomplete: 'one-time-code', pattern: '[0-9]{6}', maxLength: 6 });
+  // um só campo (colar e preenchimento automático funcionam), desenhado como seis quadros
+  const quadros = Array.from({ length: 6 }, () => el('span', { 'aria-hidden': 'true' }));
+  const mostrar = () => quadros.forEach((q, i) => {
+    q.textContent = codigo.value[i] || '';
+    q.className = (codigo.value[i] ? 'cheio' : '') + (i === Math.min(codigo.value.length, 5) ? ' ativo' : '');
+  });
+  const codigo = el('input', { required: true, inputMode: 'numeric', autocomplete: 'one-time-code', pattern: '[0-9]{6}', autofocus: true,
+    'aria-label': 'Código de 6 dígitos', oninput: () => { codigo.value = codigo.value.replace(/\D/g, '').slice(0, 6); mostrar(); } });
+  mostrar();
   const botao = el('button', { className: 'p', type: 'submit' }, 'Confirmar');
   const confiar = el('input', { type: 'checkbox' });
   telaEntrada(el('form', { id: 'login', className: 'card', onsubmit: async ev => {
     ev.preventDefault(); botao.disabled = true;
     const { error: erro } = await sb.auth.mfa.challengeAndVerify({ factorId: id, code: codigo.value.trim() });
     botao.disabled = false;
-    if (erro) return aviso('Código não aceito. Tente o próximo código do aplicativo.', true);
+    if (erro) { codigo.value = ''; mostrar(); codigo.focus(); return aviso('Código não aceito. Tente o próximo código do aplicativo.', true); }
     if (confiar.checked) confiarNavegador();
     await entrar();
-  } }, ...passos, el('label', {}, 'Código de 6 dígitos', codigo), el('label', { className: 'c' }, confiar, 'Confiar neste navegador por 1 dia'), botao,
+  } }, el('h2', {}, 'Verificação em duas etapas'), ...passos,
+    el('p', { className: 'otp-dica' }, 'Digite o código do aplicativo'), el('div', { className: 'otp' }, codigo, quadros), el('label', { className: 'c' }, confiar, 'Confiar neste navegador por 1 dia'), botao,
     el('button', { type: 'button', className: 'secundario', onclick: async () => { await sb.auth.signOut(); telaLogin(); } }, 'Cancelar')));
+  codigo.focus();
 }
 async function entrar() {
   try {
