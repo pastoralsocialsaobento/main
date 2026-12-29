@@ -345,10 +345,25 @@ const seloVisita = v => v ? el('span', { className: v === 'Visitado' ? 'tag uso'
 async function telaLista(voltar) {
   if (!voltar) await carregarLista();
   const corpo = el('tbody'), total = el('p', { className: 'total' });
+  // o valor de cada cadastro em cada filtro de lista
+  const VALOR = { status: b => b.status, regiao: b => b.regiao, tipo: b => b.tipo,
+    cid: b => b.cid_2026?.trim() ? 'OK' : 'Vazio', visita: b => VISITA[b.classificacao] };
+  // passa na busca, no alerta e nos filtros de lista (menos o "fora")
+  const passa = (b, fora) => casa(b, filtro.q) && (!filtro.alerta || b.alerta_mesa)
+    && Object.entries(VALOR).every(([campo, valor]) => campo === fora || !filtro[campo] || valor(b) === filtro[campo]);
+  const seletores = [];
+  // cada lista oferece só o que existe com os demais filtros e a busca; a escolha atual nunca some
+  const atualizarOpcoes = () => seletores.forEach(({ s, campo, rotulo, ordem }) => {
+    const existem = new Set(lista.filter(b => passa(b, campo)).map(VALOR[campo]).filter(Boolean));
+    if (filtro[campo]) existem.add(filtro[campo]);
+    const opcoes = ordem ? ordem.filter(v => existem.has(v)) : [...existem].sort();
+    s.replaceChildren(el('option', { value: '', hidden: true, disabled: true }, rotulo), el('option', { value: '*' }, '(Todos)'),
+      ...opcoes.map(v => el('option', { value: v }, v)));
+    if (filtro[campo]) s.value = filtro[campo]; else s.selectedIndex = 0;
+  });
   const desenhar = () => {
-    const r = lista.filter(b => casa(b, filtro.q) && (!filtro.status || b.status === filtro.status)
-      && (!filtro.regiao || b.regiao === filtro.regiao) && (!filtro.tipo || b.tipo === filtro.tipo) && (!filtro.alerta || b.alerta_mesa)
-      && (!filtro.cid || (filtro.cid === 'OK') === !!b.cid_2026?.trim()) && (!filtro.visita || VISITA[b.classificacao] === filtro.visita));
+    const r = lista.filter(b => passa(b));
+    atualizarOpcoes();
     total.textContent = r.length + ' cadastro(s)';
     corpo.replaceChildren(...r.map(b => el('tr', { className: 'click ' + classeTipo(b.tipo) + (b.status === 'Inativo' ? ' inativo' : ''), tabIndex: 0, onclick: () => ir('ficha', b.numero),
       onkeydown: e => e.key === 'Enter' && ir('ficha', b.numero) },
@@ -365,20 +380,16 @@ async function telaLista(voltar) {
         onkeydown: e => e.stopPropagation(), onclick: e => { e.stopPropagation(); abrirCestas(b, e.currentTarget.closest('tr')); } }, '›')))));
   };
   // fechado, o filtro mostra o título; aberto, a primeira escolha é "(Todos)"
-  const sel = (campo, rotulo, opcoes = unicos(campo)) => {
+  const sel = (campo, rotulo, ordem) => {
     const s = el('select', { 'aria-label': rotulo, onchange: () => {
-      if (s.value === '*') s.selectedIndex = 0;
-      filtro[campo] = s.value; desenhar();
-    } }, el('option', { value: '', hidden: true, disabled: true }, rotulo), el('option', { value: '*' }, '(Todos)'),
-      opcoes.map(v => el('option', { value: v }, v)));
-    s.selectedIndex = 0;
-    if (filtro[campo]) s.value = filtro[campo];
+      filtro[campo] = s.value === '*' ? '' : s.value; desenhar();
+    } });
+    seletores.push({ s, campo, rotulo, ordem });
     return s;
   };
   const limpar = () => {
     Object.assign(filtro, { q: '', status: '', regiao: '', tipo: '', cid: '', visita: '', alerta: false });
     app.querySelector('.filtros>input').value = '';
-    app.querySelectorAll('.filtros>select').forEach(s => s.selectedIndex = 0);
     app.querySelector('.par input').checked = false;
     desenhar();
   };
@@ -394,7 +405,8 @@ async function telaLista(voltar) {
     )),
     total,
     el('div', { className: 'scroll box lista' }, el('table', { className: 'cartoes lista-c' },
-      el('thead', {}, el('tr', {}, ['Nome', 'Tipo', 'Região', 'Telefone', 'CID', 'Visita', 'Reserva 1', 'Reserva 2', ''].map(t => el('th', { className: t === 'Tipo' ? 'tipo' : t ? '' : 'abrir' }, t)))), corpo)));
+      el('thead', {}, el('tr', {}, ['Nome', 'Tipo', 'Região', 'Telefone', 'CID', 'Visita', 'Reserva 1', 'Reserva 2'].map(t => el('th', { className: t === 'Tipo' ? 'tipo' : '' }, t)),
+        el('th', { className: 'abrir', title: 'Entrega de cestas', 'aria-label': 'Entrega de cestas' }, '🧺'))), corpo)));
   desenhar();
   ajustarPar();
   if (voltar) {

@@ -311,6 +311,8 @@
 .pg-cadastro:where(.movel) table.cartoes.lista-c tr{position:relative;padding-right:44px}
 .pg-cadastro:where(.movel) table.cartoes.lista-c td.abrir{position:absolute;right:8px;top:50%;translate:0 -50%;padding:0}
 
+.pg-cadastro:where(:not(.movel)) .lista-c th.abrir{position:sticky;right:0;width:1px;padding-left:4px;padding-right:8px;background:#fff;text-align:center;font-size:16px}
+
 /* lista: a página não rola; só o conteúdo da tabela (ou dos cartões), como nas entregas */
 @media (min-height:521px){
 .pg-cadastro body:has(.lista){display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
@@ -319,6 +321,7 @@
 .pg-cadastro main>.painel,.pg-cadastro main>.total{flex:none}
 .pg-cadastro main>.scroll.box.lista{flex:1;min-height:0;overflow:auto;margin-bottom:0;overscroll-behavior:contain}
 .pg-cadastro .lista-c thead th{position:sticky;top:0;z-index:1;background:#fff;box-shadow:inset 0 -1px #e5e8ee}
+.pg-cadastro .lista-c thead th.abrir{z-index:2}
 }
 /* janela estreita no computador: menos folga entre as colunas, para caberem todas */
 @media (max-width:1000px){
@@ -397,7 +400,7 @@
 
 /* modo escuro das entregas: depois das regras claras, para prevalecer */
 @media (prefers-color-scheme:dark){
-.pg-cadastro .entregas-m thead th,.pg-cadastro .entregas-m .quem,.pg-cadastro .pop-cestas,.pg-cadastro:where(:not(.movel)) .lista-c td.abrir{background:#1b2029}
+.pg-cadastro .entregas-m thead th,.pg-cadastro .entregas-m .quem,.pg-cadastro .pop-cestas,.pg-cadastro:where(:not(.movel)) .lista-c :is(th,td).abrir{background:#1b2029}
 .pg-cadastro .pop-cestas{border-color:#333c4a}
 .pg-cadastro .entregas-m .mes-col.atual{background:#263248}
 .pg-cadastro .entregas-m input[type=checkbox]::after{background:#4a5568}
