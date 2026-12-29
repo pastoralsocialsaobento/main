@@ -102,6 +102,9 @@
 .pg-cadastro .par>label.c input:checked{background:radial-gradient(circle 8px at 24px 10px,#fff 98%,transparent) #2e7d32}
 .pg-cadastro .bar.filtros>input[type=search],.pg-cadastro .bar.mes>input[type=search]{border:0;padding:0 16px;background:#e6eaf0}
 .pg-cadastro .bar.filtros>select{border-radius:0;border-width:1px 0 1px 1px;text-align:center}
+/* o título do filtro (opção vazia) em negrito; o valor escolhido, não */
+.pg-cadastro .bar.filtros>select:has(>option:first-child:checked){font-weight:700}
+.pg-cadastro .bar.filtros option{font-weight:400}
 .pg-cadastro .bar.filtros>select:nth-of-type(1){border-radius:10px 0 0 10px}
 .pg-cadastro .bar.filtros>select:last-of-type{border-radius:0 10px 10px 0;border-right-width:1px}
 
