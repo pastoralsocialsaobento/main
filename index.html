@@ -6,8 +6,8 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://cdn.jsdelivr.net 'unsafe-inline'; style-src 'self'; img-src 'self' data:; connect-src https://azwmvhvrecevndtyoolv.supabase.co; base-uri 'none'; form-action 'none'">
 <title>Cadastro da Pastoral Social - Paróquia São Bento do Morumbi [em desenvolvimento]</title>
-<link rel="icon" type="image/jpeg" href="thumbs/paroquia.jpg">
-<link rel="apple-touch-icon" href="thumbs/paroquia.jpg">
+<link rel="icon" type="image/jpeg" href="icons/paroquia.jpg">
+<link rel="apple-touch-icon" href="icons/paroquia.jpg">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:title" content="Cadastro da Pastoral Social - Paróquia São Bento do Morumbi">
@@ -128,7 +128,7 @@ document.addEventListener('click', e => {
 // ---------- login ----------
 // faixa azul com o logo, no mesmo formato das telas de entrada da mesa
 const telaEntrada = form => app.replaceChildren(el('div', { className: 'entrada' },
-  el('div', { className: 'faixa' }, el('img', { src: 'thumbs/paroquia.jpg', alt: 'Paróquia São Bento do Morumbi' }),
+  el('div', { className: 'faixa' }, el('img', { src: 'icons/paroquia.jpg', alt: 'Paróquia São Bento do Morumbi' }),
     el('div', {}, el('h1', {}, '📋 Pastoral Social'), el('p', {}, 'Cadastro · Jardim Colombo · em desenvolvimento'))), form));
 function telaLogin() {
   eu = null; lista = []; sujo = false; top_.hidden = true; fecharCestas(); ajustarModo();
@@ -211,7 +211,7 @@ function ajustarModo() {
 window.addEventListener('resize', ajustarModo); // antes dos outros ajustes, que medem o resultado
 function menu() {
   const b = (id, t) => el('button', { className: tela === id ? 'on' : '', onclick: () => ir(id) }, t);
-  top_.replaceChildren(el('div', { className: 'titulo' }, el('img', { src: 'thumbs/paroquia.jpg', alt: 'Logo da paróquia' }), el('div', {}, el('h1', {}, TITULO),
+  top_.replaceChildren(el('div', { className: 'titulo' }, el('img', { src: 'icons/paroquia.jpg', alt: 'Logo da paróquia' }), el('div', {}, el('h1', {}, TITULO),
       el('div', { className: 'boasvindas' }, 'Bem-vindo(a) ', el('strong', {}, eu.email || '')))), el('div', { className: 'navegacao' }, el('nav', { className: 'abas' }, b('lista', 'Cadastros'), b('entregas', 'Entregas'),
     b('mesa', 'Mesa'), b('senha', 'Meu Acesso')),
     el('button', { className: 'sair', onclick: async () => { if (!podeSair()) return; sessionStorage.removeItem(LINKS); await sb.auth.signOut(); telaLogin(); } }, 'Sair')));
