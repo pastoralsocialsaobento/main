@@ -492,3 +492,5 @@
 /* com um cadastro aberto, os campos acompanham a cor do tipo */
 .pg-mesa body.enfermo input,.pg-mesa body.voluntario input,.pg-mesa body.vulneravel input{border-color:var(--g2);background:var(--card)}
 .pg-mesa label{display:block;font-size:14px}
+/* cabeçalhos com emoji não quebram em duas linhas */
+.pg-cadastro th.rotulo,.pg-cadastro th.tipo{white-space:nowrap}

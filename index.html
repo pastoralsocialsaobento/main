@@ -405,7 +405,7 @@ async function telaLista(voltar) {
     )),
     total,
     el('div', { className: 'scroll box lista' }, el('table', { className: 'cartoes lista-c' },
-      el('thead', {}, el('tr', {}, ['Nome', 'Tipo', 'Região', 'Telefone', 'CID', 'Visita', 'Reserva 1', 'Reserva 2'].map(t => el('th', { className: t === 'Tipo' ? 'tipo' : '' }, t)),
+      el('thead', {}, el('tr', {}, [['👤', 'Nome'], ['🏷️', 'Tipo'], ['📍', 'Região'], ['📞', 'Telefone'], ['🩺', 'CID'], ['🏠', 'Visita'], ['👥', 'Reserva 1'], ['👥', 'Reserva 2']].map(([icone, t]) => el('th', { className: t === 'Tipo' ? 'tipo' : 'rotulo' }, el('span', { 'aria-hidden': 'true' }, icone + ' '), t)),
         el('th', { className: 'abrir', title: 'Entrega de cestas', 'aria-label': 'Entrega de cestas' }, '🧺'))), corpo)));
   desenhar();
   ajustarPar();
