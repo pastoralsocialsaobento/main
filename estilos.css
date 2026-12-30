@@ -280,6 +280,8 @@
 .pg-cadastro:where(:not(.movel)) .lista-c th{font-size:12px;text-transform:uppercase;color:#667085;padding:12px 8px}
 .pg-cadastro:where(:not(.movel)) .lista-c th:first-child,.pg-cadastro:where(:not(.movel)) .lista-c td.pessoa{padding-left:16px}
 .pg-cadastro:where(:not(.movel)) .lista-c :is(th,td).tipo{text-align:center}
+/* conteúdo da tabela em 14px, em qualquer largura de computador */
+.pg-cadastro:where(:not(.movel)) .lista-c{font-size:14px}
 /* larguras automáticas, conforme o conteúdo */
 .pg-cadastro:where(:not(.movel)) .lista-c .so-cel{display:none}
 /* telefone: largura de um número normal; anotações longas quebram dentro da célula */
@@ -293,7 +295,7 @@
 .pg-cadastro:where(.movel) table.cartoes.lista-c tr{grid-template-columns:auto 1fr auto;gap:5px 10px;align-items:center;border-radius:14px}
 .pg-cadastro:where(.movel) table.cartoes.lista-c td.num{grid-area:1/1;font-size:12px}
 .pg-cadastro:where(.movel) table.cartoes.lista-c td.num::before{content:'Nº '}
-.pg-cadastro:where(.movel) table.cartoes.lista-c td.pessoa{grid-area:2/1/3/4;font-size:15px}
+.pg-cadastro:where(.movel) table.cartoes.lista-c td.pessoa{grid-area:2/1/3/4;font-size:14px}
 .pg-cadastro:where(.movel) table.cartoes.lista-c td.tipo{grid-area:1/3;justify-self:end}
 .pg-cadastro:where(.movel) table.cartoes.lista-c td.cpf{grid-area:3/1/4/3}
 .pg-cadastro:where(.movel) table.cartoes.lista-c td.tel{grid-area:3/3;justify-self:end}
@@ -327,7 +329,6 @@
 @media (max-width:1000px){
 .pg-cadastro:where(:not(.movel)) .lista-c :is(th,td){padding-left:5px;padding-right:5px}
 .pg-cadastro:where(:not(.movel)) .lista-c :is(th:first-child,td.pessoa){padding-left:12px}
-.pg-cadastro:where(:not(.movel)) .lista-c{font-size:14px}
 .pg-cadastro:where(:not(.movel)) .lista-c td.tel>div{width:7rem}
 .pg-cadastro:where(:not(.movel)) .lista-c .selo{padding:2px 7px}
 .pg-cadastro:where(:not(.movel)) .lista-c .cor{padding:1px 5px}
