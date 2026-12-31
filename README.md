@@ -28,15 +28,13 @@ Administradores precisam de verificação em duas etapas (Google Authenticator),
 
 A `mesa.html` não tem login. Um administrador gera, na aba **Mesa** do cadastro, um link (ou código QR) por voluntário. O link vale uma única vez, o acesso vence em poucas horas e pode ser encerrado a qualquer momento. As funções do banco estão em `supabase/07_mesa.sql`.
 
-Quem estiver com o aparelho ou receber um link antes do voluntário consegue usar o acesso. O nome no link é o informado pelo administrador, não uma identidade comprovada.
-
 ## Ferramentas
 
 A consulta de carteirinha por CPF está em [`tools/`](tools/) e não é publicada no site. Veja o [README da pasta](tools/README.md).
 
 ## Banco de dados
 
-A estrutura do banco está na pasta [`supabase/`](supabase/), em arquivos numerados de `01` a `08`, sem dados. Em um projeto novo, rode-os em ordem no SQL Editor do Supabase antes de publicar as páginas. O [README da pasta](supabase/README.md) detalha tabelas, acessos, backup e configurações do painel.
+A estrutura do banco está na pasta [`supabase/`](supabase/), em arquivos numerados de `01` a `08`, sem dados. Em um projeto novo, rode-os em ordem no SQL Editor do Supabase antes de publicar as páginas. A pasta detalha tabelas, acessos, backup e configurações do painel.
 
 O backup fica no mesmo projeto e não se atualiza sozinho: restaurá-lo desfaz o que foi alterado depois da data da cópia.
 
