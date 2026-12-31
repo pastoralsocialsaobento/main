@@ -30,7 +30,7 @@ A `mesa.html` não tem login. Um administrador gera, na aba **Mesa** do cadastro
 
 ## Ferramentas
 
-A consulta de carteirinha por CPF está em [`tools/`](tools/) e não é publicada no site. Veja o [README da pasta](tools/README.md).
+A consulta de carteirinha por CPF está em [`tools/`](tools/) e não é publicada no site.
 
 ## Banco de dados
 
